@@ -1,0 +1,28 @@
+{
+  "title": "Genesis",
+  "browser_ui_loaded": true,
+  "screenshot": "docs/browser_e2e.png",
+  "autonomous_step_delta": 96,
+  "units": 128,
+  "observations": 1603,
+  "learn": {
+    "answer": "Acquired observations: force: 151; acceleration: 164; energy: 165; travel: 155; current: 160; power: 188; area: 158; volume: 153; sum: 153; mix: 156. These are learned numerical relationships, not general world knowledge.",
+    "intent": "knowledge",
+    "step": 14176
+  },
+  "infer": {
+    "answer": "From acquired numerical relationships: current = 1.992 (from voltage, resistance; 160 observations; confidence 1.00); power = 7.931 (from voltage, current; 188 observations; confidence 0.99)",
+    "intent": "infer",
+    "step": 14176
+  },
+  "feel": {
+    "answer": "Subjective feeling is unknown. Measured internal activity and persistent changes are real computational events; they do not establish feeling.",
+    "intent": "experience",
+    "step": 14176
+  },
+  "compose": {
+    "answer": "From acquired numerical relationships: force = 0.7471 (from mass, source_mass, distance; 151 observations; confidence 0.99); acceleration = 0.3748 (from force, mass; 164 observations; confidence 1.00)",
+    "intent": "infer",
+    "step": 14176
+  }
+}

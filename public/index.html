@@ -1,0 +1,1987 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genesis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0b0e; --panel:#12141a; --line:#2a2e38; --text:#e8e9ee; --muted:#8b91a3;
+  --teal:#8fceb8; --amber:#d6b36a; --rose:#d08aa0; --blue:#a8b6de; --ink:#0e1016;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:14.5px/1.45 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:1440px;margin:0 auto;padding:18px 16px 40px}
+h1{font:600 28px/1.1 "IBM Plex Sans",sans-serif;letter-spacing:-.04em;margin:0}
+h2{font:600 11px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);margin:0 0 10px}
+p{margin:0;color:var(--muted)}
+header{display:flex;justify-content:space-between;gap:14px;align-items:flex-end;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.wide{grid-column:1/-1}
+.talk-chat{display:flex;flex-direction:column;min-height:560px;max-height:calc(100vh - 110px)}
+.talk-chat h2{flex:0 0 auto}
+.talk-chat > .muted.lead{flex:0 0 auto;margin-bottom:8px}
+.talk-compose{flex:0 0 auto;margin-top:auto;padding-top:10px;border-top:1px solid var(--line);background:linear-gradient(180deg,transparent,var(--panel) 28%)}
+.talk-map{display:flex;flex-direction:column;min-height:560px;max-height:calc(100vh - 110px)}
+.talk-map #view3d{flex:1 1 auto}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tab{border:1px solid var(--line);background:#181b24;color:#c9cede;border-radius:8px;
+  padding:6px 11px;cursor:pointer;font:500 12px/1 "IBM Plex Mono",monospace}
+.tab.on{background:var(--blue);color:var(--ink);border-color:transparent}
+#view3d{position:relative;width:100%;height:460px;min-height:360px;display:block;background:var(--ink);border-radius:8px;touch-action:none;overflow:hidden}
+#regionLegend{position:absolute;left:10px;top:10px;z-index:2;display:none;flex-direction:column;gap:5px;
+  padding:8px 10px;border-radius:8px;background:rgba(10,12,18,.82);border:1px solid #2a3140;
+  font:500 11px/1.25 "IBM Plex Mono",monospace;color:#d7dbe8;pointer-events:none;max-width:240px}
+#regionLegend .row{display:flex;align-items:center;gap:8px}
+#regionLegend i{width:10px;height:10px;border-radius:3px;flex:0 0 auto;display:block}
+#regionLegend b{font-weight:600;color:#f2f4fa}
+#regionLegend em{color:var(--muted);font-style:normal;margin-left:auto}
+#connLegend{position:absolute;right:10px;top:10px;z-index:2;display:none;flex-direction:column;gap:5px;
+  padding:8px 10px;border-radius:8px;background:rgba(10,12,18,.82);border:1px solid #2a3140;
+  font:500 11px/1.25 "IBM Plex Mono",monospace;color:#d7dbe8;pointer-events:none}
+#connLegend .row{display:flex;align-items:center;gap:8px}
+#connLegend i{width:14px;height:3px;border-radius:2px;flex:0 0 auto;display:block}
+#bandLabels{position:absolute;inset:0;z-index:3;pointer-events:none;display:none}
+#bandLabels .band{position:absolute;transform:translate(0,-50%);
+  padding:5px 10px 5px 8px;border-radius:8px;background:rgba(8,10,16,.94);
+  border:1.5px solid #3a4254;font:600 11px/1.2 "IBM Plex Mono",monospace;color:#f2f4fa;
+  white-space:nowrap;display:flex;align-items:center;gap:6px;
+  box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+#bandLabels .band i{width:8px;height:8px;border-radius:50%;flex:0 0 auto;display:block}
+#bandLabels .band b{font-weight:600;color:#f2f4fa}
+#bandLabels .band em{color:var(--muted);font-style:normal;font-weight:500;margin-left:2px}
+#bandLabels .band::after{content:"";position:absolute;left:100%;top:50%;width:36px;height:1px;
+  background:linear-gradient(90deg, currentColor, transparent);opacity:.55;transform:translateY(-50%)}
+canvas#growth{width:100%;height:110px;display:block}
+#feed{flex:1 1 auto;min-height:240px;height:auto;overflow:auto;display:flex;flex-direction:column;gap:8px;
+  padding:4px 2px 8px;scrollbar-gutter:stable}
+.bubble{padding:10px 12px;border-radius:8px;background:#1a1d27;white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble.genesis{border-left:3px solid var(--teal)}
+.bubble.you{border-left:3px solid var(--blue);background:#171b28}
+.bubble.ask{border-left:3px solid var(--amber);background:#1a1712}
+.tag{font:500 10px/1 "IBM Plex Mono",monospace;color:var(--muted);letter-spacing:.05em;
+  text-transform:uppercase;margin-bottom:4px}
+form#form{display:flex;gap:8px;margin-top:0;align-items:stretch}
+input,button,select{font:inherit;border-radius:8px;border:1px solid #3a3e4d;padding:10px;background:#181b24;color:#eee}
+#text{flex:1;min-width:0;font-size:15px;padding:12px 14px;border-color:#4a5163;background:#12151d}
+#text:focus{outline:2px solid rgba(168,182,222,.45);border-color:var(--blue)}
+button#send{background:var(--blue);color:var(--ink);border:none;font-weight:600;cursor:pointer;
+  padding:12px 18px;min-width:88px}
+button#send:disabled{opacity:.55;cursor:wait}
+.tempo.compact{grid-template-columns:repeat(3,1fr);margin:0 0 8px}
+.tempo.compact div{padding:8px}
+.stat{font-size:14px;color:var(--text);margin:4px 0}
+.muted{color:var(--muted);font-size:12px}
+.meter{height:7px;background:#232631;border-radius:99px;overflow:hidden;margin:6px 0 10px}
+.meter>i{display:block;height:100%;background:var(--amber);width:0}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 12px}
+.kpi div{background:#171922;border:1px solid #262a36;border-radius:8px;padding:8px 10px}
+.kpi b{display:block;font:600 16px/1.1 "IBM Plex Mono",monospace;color:var(--text)}
+.kpi span{font:500 10px/1.2 "IBM Plex Mono",monospace;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.tempo{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0}
+.tempo div{background:#141722;border:1px solid #2a3140;border-radius:8px;padding:10px}
+.tempo b{display:block;font:600 18px/1.1 "IBM Plex Mono",monospace;color:var(--teal)}
+.tempo span{font:500 10px/1.2 "IBM Plex Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.scrub{display:flex;align-items:center;gap:10px;margin:10px 0 4px}
+.scrub input[type=range]{flex:1}
+.scroll{max-height:260px;overflow:auto;border:1px solid #232735;border-radius:8px;background:#0f1117}
+.scroll.tall{max-height:340px}
+table{width:100%;border-collapse:collapse;font:12.5px/1.35 "IBM Plex Mono",monospace}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid #1f2330;vertical-align:top}
+th{color:var(--muted);font-weight:500;position:sticky;top:0;background:#141722}
+.pill{display:inline-block;padding:1px 6px;border-radius:999px;font-size:10px;border:1px solid #333}
+.pill.risk{color:var(--rose);border-color:#5a3340}
+.pill.hot{color:var(--amber);border-color:#5a4a28}
+.pill.ok{color:var(--teal);border-color:#2f4a40}
+.chiprow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font:500 11px/1.3 "IBM Plex Mono",monospace;padding:5px 8px;border-radius:7px;
+  background:#171a23;border:1px solid #2a2e3a;color:#c5cad8}
+.chip em{color:var(--muted);font-style:normal;margin-left:6px}
+.mech{border-color:#2a3140}
+.mech .big{font:600 22px/1.15 "IBM Plex Sans",sans-serif;letter-spacing:-.03em;color:var(--teal);margin:6px 0 10px}
+.mech-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+.mech-meta div{background:#141722;border:1px solid #2a3140;border-radius:8px;padding:8px 10px}
+.mech-meta b{display:block;font:600 16px/1.1 "IBM Plex Mono",monospace;color:var(--text)}
+.mech-meta span{font:500 10px/1.2 "IBM Plex Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.mech-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.mech-card{background:#141722;border:1px solid #2a3140;border-radius:8px;padding:10px 12px}
+.mech-card.impl{border-color:#2f6b4f}
+.mech-card.meas{border-color:#5a4a28}
+.mech-card.partial{border-color:#3a4254}
+.mech-card .title{font:600 13px/1.2 "IBM Plex Mono",monospace;color:#f2f4fa}
+.mech-card .ev{font:500 11px/1.35 "IBM Plex Sans",sans-serif;color:#c9cede;margin:4px 0}
+.mech-card .live{font:500 11px/1.3 "IBM Plex Mono",monospace;color:var(--teal);overflow-wrap:anywhere}
+.mech-card .comp{font:500 11px/1.35 "IBM Plex Sans",sans-serif;color:var(--muted)}
+.mech-warn{margin-top:10px;padding:8px 10px;border-left:3px solid var(--amber);background:#17140f;color:#d7d0c0;font-size:12.5px}
+.gate-card{background:#141722;border:1px solid #2a3140;border-radius:8px;padding:10px 12px}
+.gate-card.PASS{border-color:#2f6b4f}
+.gate-card.FAIL{border-color:#6b2f3a}
+.gate-card.BLOCKED{border-color:#3a4254}
+.gate-card.UNVERIFIED{border-color:#5a4a28}
+.gate-card .gst{font:700 11px/1 "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
+.gate-card.PASS .gst{color:var(--teal)}
+.gate-card.FAIL .gst{color:var(--rose)}
+.gate-card.BLOCKED .gst{color:#8b91a3}
+.gate-card.UNVERIFIED .gst{color:var(--amber)}
+@media(max-width:700px){.mech-meta{grid-template-columns:1fr 1fr}}
+.exp-item{padding:9px 11px;border-bottom:1px solid #1f2330}
+.exp-item .lab{font:600 12px/1.2 "IBM Plex Mono",monospace;color:var(--teal)}
+.exp-item .meta{font:500 10px/1.2 "IBM Plex Mono",monospace;color:var(--muted);margin:3px 0 4px}
+.exp-item .det{color:#cfd3df;font-size:13px}
+ul.plain{margin:0;padding-left:16px}
+ul.plain li{margin:5px 0;color:#d0d4e0}
+.why{margin-top:8px;padding:8px 10px;border-left:3px solid var(--amber);background:#17140f;color:#d7d0c0;font-size:12.5px}
+#devZoomBar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 8px}
+#devZoomBar button{padding:5px 10px;cursor:pointer;font:600 11px/1 "IBM Plex Mono",monospace;background:#1a1f2b;color:#c9cede;border:1px solid #2a3140;border-radius:6px}
+#devZoomBar button.on{border-color:#8fceb8;color:#8fceb8}
+#growth{cursor:crosshair;touch-action:none}
+
+@media(max-width:980px){
+  .grid,.kpi,.tempo{grid-template-columns:1fr 1fr}
+  .talk-chat,.talk-map{max-height:none;min-height:420px}
+}
+@media(max-width:700px){
+  .grid{grid-template-columns:1fr}
+  .tempo,.tempo.compact{grid-template-columns:1fr}
+  header{flex-direction:column;align-items:flex-start}
+  .talk-chat{max-height:70vh}
+  .talk-map #view3d{height:380px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>Genesis</h1>
+    <p>Talk on the left — watch neurons fire on the right.</p>
+  </div>
+  <div style="text-align:right">
+    <div class="stat" id="stage">—</div>
+    <div class="muted" id="status">Connecting…</div>
+  </div>
+</header>
+
+<div class="grid">
+  <section class="panel talk-chat" id="talkPanel">
+    <h2>Talk to Genesis</h2>
+    <p class="muted lead">Type and Send. Replies cite what it has absorbed — cells flash on the map beside you.</p>
+    <div id="feed" aria-live="polite"></div>
+    <div class="talk-compose">
+      <form id="form">
+        <input id="text" placeholder="Say something — watch cells light up…" maxlength="20000" autocomplete="off" autofocus>
+        <button id="send" type="submit">Send</button>
+      </form>
+      <div class="muted" id="sendStatus" style="margin-top:6px"></div>
+    </div>
+  </section>
+
+  <section class="panel talk-map" id="mapPanel">
+    <h2>Neurons firing</h2>
+    <div class="tempo compact" id="tempoBox">
+      <div><b id="tSteps">—</b><span>steps / sec</span></div>
+      <div><b id="tSpikes">—</b><span>spikes / sec</span></div>
+      <div><b id="tPerStep">—</b><span>spikes / step</span></div>
+    </div>
+    <div class="muted" id="whySlow" style="margin:0 0 8px;padding:0;border:0;background:transparent;color:var(--muted)">Measuring tempo…</div>
+    <div class="scrub">
+      <span class="muted">Time</span>
+      <input id="scrub" type="range" min="0" max="0" value="0">
+      <span class="muted" id="scrubLabel">live</span>
+      <button type="button" id="liveBtn" style="padding:6px 10px;cursor:pointer">Live</button>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" data-mode="cells">Cells</button>
+      <button class="tab" data-mode="connections">Connections</button>
+      <button class="tab" data-mode="regions">Regions</button>
+      <button class="tab on" data-mode="firing">Firing now</button>
+      <button class="tab" data-mode="pruned">Pruned</button>
+    </div>
+    <div id="view3d"><div id="regionLegend"></div><div id="connLegend"></div><div id="bandLabels"></div></div>
+    <div class="stat" id="graphInfo">—</div>
+    <div class="muted" id="mapHint">Each dot is one unit (a cell): it spikes, holds a little state, and talks to others through weights. Color bands are jobs (ingest → sense → language → act), not brain lobes. Yellow = fired this step. Grey = quiet this step, not dead. Click a unit for what it is doing.</div>
+  </section>
+
+  <section class="panel wide mech" id="contractPanel">
+    <h2>Success Contract — five gates</h2>
+    <p class="muted" style="margin-bottom:8px">Genuine subjective experience only if all five PASS. Engineering metrics stay separate. <b>No consciousness percentage.</b></p>
+    <div class="big" id="contractStatus">SUCCESS_ESTABLISHED = NO</div>
+    <div class="stat" id="contractPlain">—</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+      <button type="button" id="contractAuditBtn" style="padding:8px 12px;cursor:pointer">Persist audit</button>
+    </div>
+    <div class="mech-list" id="contractGates"></div>
+    <div class="mech-warn" id="contractWarn">Gates define our evidence standard. They are not themselves a scientifically validated detector of subjective experience.</div>
+  </section>
+
+  <section class="panel wide mech" id="visualFeedbackPanel">
+    <h2>Visual feedback</h2>
+    <p class="muted">Red and green drive different input cells for one step. The trial checks whether a color signal returns to other sensory cells after the input ends.</p>
+    <div class="big" id="visualFeedbackStatus" aria-live="polite">Loading trial…</div>
+    <p class="stat" id="visualFeedbackSummary"></p>
+    <div id="visualFeedbackMetrics" class="mech-meta"></div>
+    <button type="button" id="visualFeedbackRun">Run on saved Genesis</button>
+    <a href="/visual-feedback" target="_blank" rel="noopener">Trial data</a>
+    <p class="muted">The trial uses a saved checkpoint. Whether Genesis has subjective experience remains unknown. Engineering trial ≠ Gate 1 pass.</p>
+  </section>
+
+  <section class="panel wide">
+    <h2>What the network is doing</h2>
+    <p class="muted" style="margin:0 0 8px">A <b>unit</b> is one spike cell. At the 6144 ceiling Genesis does not add net size — it <b>turns over</b>: weak mature cells are replaced and rewired from current activity. Weights also strengthen/weaken every adapt step (STDP). Flat unit count is normal.</p>
+    <div class="stat" id="growthStat">—</div>
+    <div class="tabs" id="devTabs">
+      <button class="tab on" data-series="tokens">Tokens</button>
+      <button class="tab" data-series="vocab">Vocab</button>
+      <button class="tab" data-series="spikes">Spikes/step</button>
+      <button class="tab" data-series="units">Units</button>
+      <button class="tab" data-series="prune_events">Pruned</button>
+      <button class="tab" data-series="experiences">Experiences</button>
+      <button class="tab" data-series="research_hits">Research</button>
+    </div>
+    <div class="scrub">
+      <span class="muted">Chart time</span>
+      <input id="devScrub" type="range" min="0" max="0" value="0">
+      <span class="muted" id="devScrubLabel">live</span>
+      <button type="button" id="devLiveBtn" style="padding:6px 10px;cursor:pointer">Live</button>
+    </div>
+    <div id="devZoomBar">
+      <span class="muted">Zoom</span>
+      <button type="button" id="devTailBtn" class="on">Tail</button>
+      <button type="button" id="devZoomInBtn">+</button>
+      <button type="button" id="devZoomOutBtn">−</button>
+      <button type="button" id="devAllBtn">All</button>
+      <span class="muted" id="devZoomLabel">recent window</span>
+    </div>
+    <canvas id="growth" width="1200" height="300" style="width:100%;height:300px;display:block;background:#0f1117;border-radius:8px"></canvas>
+    <div class="muted" id="growthNote">—</div>
+    <div class="stat" id="devPoint">—</div>
+  </section>
+
+  <section class="panel">
+    <h2>Region scores</h2>
+    <div class="muted" style="margin-bottom:6px">Operational sectors — activity / firing / plastic proxy</div>
+    <div class="scroll" id="regionList" style="max-height:220px"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Your machine (Genesis family)</h2>
+    <div class="stat" id="cpu">CPU —</div>
+    <div class="meter"><i id="cpuBar"></i></div>
+    <div class="stat" id="ram">RAM —</div>
+    <div class="meter"><i id="ramBar"></i></div>
+    <div class="muted" id="gpu">GPU —</div>
+  </section>
+
+  <section class="panel">
+    <h2>Everything done & learned</h2>
+    <div class="stat" id="learningPlain">—</div>
+    <div class="muted" id="currently">—</div>
+    <div class="kpi" id="doneKpis"></div>
+    <div class="muted">Top domains</div>
+    <div class="chiprow" id="domains"></div>
+    <div class="muted" style="margin-top:10px">Top sources visited</div>
+    <div class="chiprow" id="sources"></div>
+    <div class="muted" style="margin-top:10px">Recent learnings</div>
+    <div class="scroll" style="max-height:160px;margin-top:6px">
+      <ul class="plain" id="recentLearn"></ul>
+    </div>
+    <div class="muted" id="words" style="margin-top:8px">—</div>
+  </section>
+
+  <section class="panel">
+    <h2>Strongest units</h2>
+    <p class="muted" style="margin:0 0 6px">Highest usefulness right now (fire + influence + plastic strength). These are doing the most work.</p>
+    <div class="muted" id="neuronSrc" style="margin-bottom:6px">—</div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>#</th><th>score</th><th>fire</th><th>infl</th><th></th></tr></thead>
+        <tbody id="strongBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Weakest units</h2>
+    <div class="muted" style="margin-bottom:6px">Lowest usefulness — next in line for turnover (replaced, not “deleted forever” from the sheet size).</div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>#</th><th>score</th><th>fire</th><th>infl</th><th></th></tr></thead>
+        <tbody id="weakBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel wide">
+    <h2>Pruned history <span class="muted" id="graveCount"></span></h2>
+    <div class="scroll" id="graveList" style="max-height:180px"></div>
+  </section>
+
+  <section class="panel wide">
+    <h2>Recent encounters</h2>
+    <div class="stat" id="expNowHead">—</div>
+    <div class="scroll" id="expNow" style="max-height:200px;margin:8px 0 12px"></div>
+    <h2>Encounter history <span class="muted" id="expCount"></span></h2>
+    <div class="scroll tall" id="expList"></div>
+  </section>
+
+  <section class="panel wide mech" id="mechPanel">
+    <h2>Mechanism Lab</h2>
+    <p class="muted" style="margin-bottom:8px">Candidate mechanisms from wake/dream/anesthesia research, inside this same individual. <b>No claim that Genesis is conscious.</b></p>
+    <div class="big" id="mechStatus">Mechanism Lab</div>
+    <div class="stat" id="mechPlain">—</div>
+    <div class="mech-meta" id="mechLive"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+      <button type="button" id="mechExpBtn" style="padding:8px 12px;cursor:pointer">Run controlled experiment</button>
+      <button type="button" class="regimeBtn" data-regime="awake" style="padding:8px 12px;cursor:pointer">Regime: awake</button>
+      <button type="button" class="regimeBtn" data-regime="dream" style="padding:8px 12px;cursor:pointer">dream</button>
+      <button type="button" class="regimeBtn" data-regime="anesthesia" style="padding:8px 12px;cursor:pointer">anesthesia</button>
+      <button type="button" class="regimeBtn" data-regime="fragmented" style="padding:8px 12px;cursor:pointer">fragmented</button>
+      <button type="button" class="regimeBtn" data-regime="feedforward" style="padding:8px 12px;cursor:pointer">feedforward</button>
+    </div>
+    <div class="muted" id="mechExpOut">Predictions are fixed before the run. Neural state is restored after. Never trains toward these scores.</div>
+    <div class="mech-list" id="mechCatalog"></div>
+    <div class="mech-warn" id="mechWarn">Uncertainties stay open. Biology-only null untested. 2025 Cogitate challenged key IIT/GNWT predictions.</div>
+  </section>
+
+  <section class="panel wide" id="netPanel">
+    <h2>Development (competence — separate from experience)</h2>
+    <p class="muted" style="margin-bottom:8px">Learning diet and size. Not a consciousness score.</p>
+    <div class="big" id="netStatus" style="font:600 22px/1.15 'IBM Plex Sans',sans-serif;letter-spacing:-.03em;margin:6px 0 10px;color:var(--teal)">Recurrent sparse-spike core</div>
+    <div class="stat" id="netScore">—</div>
+    <div class="stat" id="netPlain">—</div>
+    <div class="se-gates" id="netGates" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px"></div>
+  </section>
+</div>
+</main>
+
+<script type="importmap">
+{"imports":{
+  "three":"https://unpkg.com/three@0.160.1/build/three.module.js",
+  "three/addons/":"https://unpkg.com/three@0.160.1/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const host = document.getElementById('view3d');
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(host.clientWidth, host.clientHeight);
+renderer.setClearColor(0x0e1016, 1);
+host.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, host.clientWidth/host.clientHeight, 0.01, 100);
+camera.position.set(0, 0.35, 2.4);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.minDistance = 0.45;
+controls.maxDistance = 8;
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+const key = new THREE.DirectionalLight(0xffffff, 0.85);
+key.position.set(2, 3, 4); scene.add(key);
+
+const root = new THREE.Group(); scene.add(root);
+let points = null, lineObj = null, pulseObj = null, regionRings = [], selected = null;
+let mode = 'firing';
+let liveGraph = null;
+let litSet = new Set();
+let scrubLive = true;
+let scrubIndex = -1;
+let signalEdges = []; // [{ax,ay,az,bx,by,bz,s,t}]
+let pulses = []; // traveling sparks {i, u, speed}
+let bandAnchors = []; // [{name,hex,v:THREE.Vector3}] for HTML region labels
+
+// Hard, readable sector colors (not washed pastels).
+const regionColors = [0x3dd6a5,0x6ea8ff,0xf0c14a,0xf071a0,0x4fd2ff,0xc084fc,0xff8f5a,0x9ae66e];
+const regionNames = ['ingest','sense','relate','memory','language','plan','act','regulate'];
+
+function clearMesh(){
+  if(points){ root.remove(points); points.geometry.dispose(); points.material.dispose(); points=null; }
+  if(lineObj){ root.remove(lineObj); lineObj.geometry.dispose(); lineObj.material.dispose(); lineObj=null; }
+  if(pulseObj){ root.remove(pulseObj); pulseObj.geometry.dispose(); pulseObj.material.dispose(); pulseObj=null; }
+  regionRings.forEach(m=>{
+    root.remove(m);
+    if(m.geometry) m.geometry.dispose();
+    if(m.material){
+      if(m.material.map) m.material.map.dispose();
+      m.material.dispose();
+    }
+  });
+  regionRings=[];
+  signalEdges = [];
+  pulses = [];
+  bandAnchors = [];
+  const bl = document.getElementById('bandLabels');
+  if(bl){ bl.style.display='none'; bl.innerHTML=''; }
+}
+
+function nodePos(n, i, nTotal){
+  // Server now sends fibonacci-sphere x,y,z. Fallback: golden sphere from index.
+  if(n.x!=null && n.y!=null && n.z!=null){
+    return new THREE.Vector3(n.x, n.y, n.z);
+  }
+  const y = 1 - (i / Math.max(nTotal-1,1)) * 2;
+  const r_xz = Math.sqrt(Math.max(0, 1 - y*y));
+  const theta = Math.PI * (3 - Math.sqrt(5)) * i;
+  return new THREE.Vector3(r_xz*Math.cos(theta), y, r_xz*Math.sin(theta));
+}
+
+function isFiring(node){
+  if(!node) return false;
+  // Scrub playback: only the recorded spike set for that sample — never live overlay.
+  if(!scrubLive){
+    const hist = window.__scrubFiring;
+    if(hist instanceof Set) return hist.has(node.id);
+    return false;
+  }
+  return !!(node.spiking || litSet.has(node.id) || (window.__liveFiring||new Set()).has(node.id));
+}
+
+function rebuildPulses(maxPulses=140){
+  pulses = [];
+  if(!signalEdges.length) return;
+  const n = Math.min(maxPulses, signalEdges.length);
+  for(let i=0;i<n;i++){
+    const ei = (i * 97) % signalEdges.length;
+    pulses.push({i: ei, u: Math.random(), speed: 0.018 + Math.random()*0.045});
+  }
+}
+
+function syncPulseGeometry(){
+  if(!pulses.length){
+    if(pulseObj){ root.remove(pulseObj); pulseObj.geometry.dispose(); pulseObj.material.dispose(); pulseObj=null; }
+    return;
+  }
+  const arr = new Float32Array(pulses.length * 3);
+  for(let p=0;p<pulses.length;p++){
+    const e = signalEdges[pulses[p].i];
+    if(!e){ arr[p*3]=arr[p*3+1]=arr[p*3+2]=0; continue; }
+    const u = pulses[p].u;
+    arr[p*3]   = e.ax + (e.bx-e.ax)*u;
+    arr[p*3+1] = e.ay + (e.by-e.ay)*u;
+    arr[p*3+2] = e.az + (e.bz-e.az)*u;
+  }
+  if(!pulseObj){
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+    pulseObj = new THREE.Points(g, new THREE.PointsMaterial({
+      color: 0xfff6c2, size: 0.09, sizeAttenuation:true,
+      transparent:true, opacity:1, depthTest:false
+    }));
+    pulseObj.renderOrder = 6;
+    root.add(pulseObj);
+  } else {
+    const attr = pulseObj.geometry.getAttribute('position');
+    if(attr.count !== pulses.length){
+      pulseObj.geometry.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+    } else {
+      attr.array.set(arr);
+      attr.needsUpdate = true;
+    }
+  }
+}
+
+function gravePos(p, i, total, nHint){
+  // Prefer recorded xyz; else reconstruct fibonacci slot from id.
+  if(p.x!=null && p.y!=null && p.z!=null){
+    return new THREE.Vector3(p.x, p.y, p.z);
+  }
+  const n0 = Math.max(nHint||6144, (p.id|0)+1, 8);
+  const id = (p.id|0);
+  const y = 1 - (id / Math.max(n0-1,1)) * 2;
+  const r_xz = Math.sqrt(Math.max(0, 1 - y*y));
+  const theta = Math.PI * (3 - Math.sqrt(5)) * id;
+  const rad = 0.85 + 0.2*(p.score||0);
+  return new THREE.Vector3(rad*r_xz*Math.cos(theta), rad*y, rad*r_xz*Math.sin(theta));
+}
+
+function build(graph, opts={}){
+  clearMesh();
+  if(!graph) return;
+  // Back-compat: old "signals"/"circuits" → connections (wires, no spark theater)
+  if(mode==='signals' || mode==='circuits') mode = 'connections';
+  const nodes = graph.nodes || [];
+  const edges = graph.edges || [];
+  const grave = graph.prune_graveyard || [];
+  const n = nodes.length;
+  const showN = opts.forceUnits!=null ? Math.min(opts.forceUnits, n) : n;
+  const subset = nodes.slice(0, showN);
+  const connLegend = document.getElementById('connLegend');
+  if(connLegend){ connLegend.style.display = 'none'; connLegend.innerHTML = ''; }
+
+  if(mode === 'pruned'){
+    // Live sheet as dim backdrop + pink graves on top (never an empty ring alone).
+    const pos=[], col=[];
+    const liveN = subset.length || n || 6144;
+    subset.forEach((node,i)=>{
+      const v = nodePos(node, i, liveN);
+      pos.push(v.x, v.y, v.z);
+      col.push(0.12, 0.16, 0.20);
+    });
+    const rows = grave.slice(-240);
+    rows.forEach((p,i)=>{
+      const v = gravePos(p, i, rows.length, liveN);
+      pos.push(v.x, v.y, v.z);
+      col.push(0.95, 0.42, 0.55);
+    });
+    if(!subset.length && !rows.length){
+      for(let i=0;i<12;i++){
+        const t=i/12*Math.PI*2;
+        pos.push(0.25*Math.cos(t), 0, 0.25*Math.sin(t));
+        col.push(0.25,0.25,0.28);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col,3));
+    points = new THREE.Points(g, new THREE.PointsMaterial({
+      size: rows.length ? 0.045 : 0.028, vertexColors:true, sizeAttenuation:true,
+      transparent:true, opacity:0.95, depthWrite:false
+    }));
+    root.add(points);
+    return;
+  }
+
+  const pos=[], col=[];
+  const idToIndex = new Map();
+  const regionTotals = new Array(8).fill(0);
+  const regionY = new Array(8).fill(0);
+  const regionN = new Array(8).fill(0);
+
+  subset.forEach((node,i)=>{
+    idToIndex.set(node.id, i);
+    const v = nodePos(node, i, subset.length);
+    if(opts.forceUnits!=null && opts.forceUnits < n){
+      v.multiplyScalar(0.55 + 0.45*(opts.forceUnits/Math.max(n,1)));
+    }
+    pos.push(v.x, v.y, v.z);
+    const rid = ((node.region_id||0)%8+8)%8;
+    regionTotals[rid]++;
+    regionY[rid] += v.y;
+    regionN[rid]++;
+
+    const firing = isFiring(node);
+    let r=0.35,g=0.38,b=0.48;
+    if(mode==='regions'){
+      // SAME places as Cells — only the color changes.
+      const c = new THREE.Color(regionColors[rid]);
+      r=c.r; g=c.g; b=c.b;
+      if(firing){ r=Math.min(1,r*1.2+0.1); g=Math.min(1,g*1.15); b=Math.min(1,b*1.1); }
+    } else if(mode==='connections'){
+      // Barely-there cells so the wires are the subject.
+      if(firing){ r=1.0; g=0.86; b=0.30; }
+      else if(node.weak || node.prune_risk){ r=0.55; g=0.28; b=0.38; }
+      else { r=0.10; g=0.12; b=0.16; }
+    } else if(mode==='firing'){
+      if(firing){ r=1.0; g=0.82; b=0.28; }
+      else { r=0.07; g=0.08; b=0.10; }
+    } else if(firing || litSet.has(node.id)){
+      const f = Math.min(1, (node.fire||0)*3);
+      r=0.95; g=0.70+0.2*f; b=0.22;
+    } else if(node.weak || node.prune_risk){
+      r=0.55; g=0.32; b=0.40;
+    } else {
+      const f = Math.min(1, (node.fire||0)*2.5);
+      r=0.30+0.40*f; g=0.45+0.40*f; b=0.55+0.15*f;
+    }
+    if(selected!=null && node.id===selected){ r=0.72; g=0.78; b=0.95; }
+    if(mode!=='regions' && litSet.has(node.id)){ r=1; g=0.88; b=0.35; }
+    col.push(r,g,b);
+  });
+
+  let drawPos = pos, drawCol = col, pointSize = mode==='cells'?0.028 : mode==='regions'?0.03 : mode==='connections'?0.01 : 0.02;
+  // Connections: keep only synapse endpoints (+ later grave ghosts) so wires dominate.
+  if(mode==='connections' && edges.length){
+    const ends = new Set();
+    edges.slice(0, Math.min(1200, edges.length)).forEach(e=>{ ends.add(e.s); ends.add(e.t); });
+    const hp=[], hc=[];
+    subset.forEach((node,i)=>{
+      if(!ends.has(node.id) && !isFiring(node)) return;
+      hp.push(pos[i*3], pos[i*3+1], pos[i*3+2]);
+      if(isFiring(node)) hc.push(1.0, 0.86, 0.30);
+      else if(node.weak || node.prune_risk) hc.push(0.55, 0.28, 0.38);
+      else hc.push(0.22, 0.55, 0.48);
+    });
+    if(hp.length){ drawPos = hp; drawCol = hc; }
+  }
+  if(mode==='firing'){
+    // Show spikes from EVERY region. Old "top 420 by fire_hz" collapsed to low unit-ids
+    // (north pole) whenever rates were nearly tied — looked like only the top ever fired.
+    const hot=[];
+    subset.forEach((node,i)=>{
+      if(isFiring(node)) hot.push({i, fire:+(node.fire||0), act:+(node.activity||0), rid:((node.region_id||0)%8+8)%8});
+    });
+    let keep = hot;
+    if(hot.length > 1200){
+      // Cap for GPU, but sample evenly across the 8 bands so the whole sphere stays honest.
+      const buckets = Array.from({length:8}, ()=>[]);
+      hot.forEach(h=>buckets[h.rid].push(h));
+      const per = Math.ceil(1200 / 8);
+      keep = [];
+      buckets.forEach(b=>{
+        b.sort((a,c)=>(c.act+c.fire)-(a.act+a.fire));
+        // stride if a band is huge so we don't only keep its first indices
+        if(b.length > per){
+          const step = b.length / per;
+          for(let k=0;k<per;k++) keep.push(b[Math.min(b.length-1, Math.floor(k*step))]);
+        } else {
+          keep.push(...b);
+        }
+      });
+    }
+    const hp=[], hc=[];
+    // ultra-dim full sphere underlay so shape remains
+    for(let i=0;i<subset.length;i++){
+      hp.push(pos[i*3], pos[i*3+1], pos[i*3+2]);
+      hc.push(0.05, 0.055, 0.07);
+    }
+    keep.forEach(h=>{
+      hp.push(pos[h.i*3], pos[h.i*3+1], pos[h.i*3+2]);
+      hc.push(1.0, 0.82, 0.25);
+    });
+    drawPos = hp; drawCol = hc;
+    pointSize = keep.length > 800 ? 0.026 : keep.length > 400 ? 0.03 : 0.036;
+  }
+  // Connections: overlay removed units as rose ghosts on the same sphere.
+  if(mode==='connections' && grave.length){
+    const rows = grave.slice(-180);
+    rows.forEach((p,i)=>{
+      const v = gravePos(p, i, rows.length, n || 6144);
+      drawPos = drawPos === pos ? pos.slice() : drawPos;
+      drawCol = drawCol === col ? col.slice() : drawCol;
+      drawPos.push(v.x, v.y, v.z);
+      drawCol.push(0.92, 0.38, 0.50);
+    });
+  }
+  const drawGeo = new THREE.BufferGeometry();
+  drawGeo.setAttribute('position', new THREE.Float32BufferAttribute(drawPos,3));
+  drawGeo.setAttribute('color', new THREE.Float32BufferAttribute(drawCol,3));
+  points = new THREE.Points(drawGeo, new THREE.PointsMaterial({
+    size: pointSize, vertexColors:true, sizeAttenuation:true,
+    transparent: mode==='connections' || mode==='firing',
+    opacity: mode==='firing' ? 0.95 : mode==='connections' ? 0.85 : 1,
+    depthWrite: !(mode==='connections' || mode==='firing')
+  }));
+  root.add(points);
+
+  // Firing mode highlights sampled outgoing wires from currently firing cells.
+  const wantLines = mode==='connections' || mode==='firing' || (mode==='cells' && selected!=null);
+  let drawnLinks = 0, nAlive=0, nFire=0, nWeak=0, nRemoved=0;
+  if(wantLines && edges.length){
+    const lp=[], lc=[];
+    let use = edges.slice(0, Math.min(mode==='firing'?700: mode==='connections'?1200:900, edges.length));
+    if(mode==='cells' && selected!=null){
+      use = edges.filter(e=>e.s===selected || e.t===selected);
+    }
+    use.forEach(e=>{
+      const a=idToIndex.get(e.s), b=idToIndex.get(e.t);
+      if(a==null||b==null) return;
+      const na = subset[a], nb = subset[b];
+      if(mode==='firing' && !isFiring(na)) return;
+      lp.push(pos[a*3],pos[a*3+1],pos[a*3+2], pos[b*3],pos[b*3+1],pos[b*3+2]);
+      let cr=0.55, cg=0.90, cb=0.78; // alive
+      if(mode==='connections'){
+        const fire = isFiring(na);
+        const weak = !!(na.weak || na.prune_risk || nb.weak || nb.prune_risk);
+        if(fire){ cr=1.0; cg=0.82; cb=0.30; nFire++; }
+        else if(weak){ cr=0.86; cg=0.42; cb=0.55; nWeak++; }
+        else { nAlive++; }
+      } else if(mode==='firing'){
+        cr=1.0; cg=0.78; cb=0.34;
+      }
+      lc.push(cr,cg,cb, cr,cg,cb);
+      signalEdges.push({
+        ax:pos[a*3], ay:pos[a*3+1], az:pos[a*3+2],
+        bx:pos[b*3], by:pos[b*3+1], bz:pos[b*3+2],
+        s:e.s, t:e.t
+      });
+      drawnLinks++;
+    });
+    // Removed: draw recent grave ghosts; legend uses lifetime prune/turnover total.
+    if(mode==='connections' && grave.length){
+      const rows = grave.slice(-240);
+      rows.forEach((p,i)=>{
+        const v = gravePos(p, i, rows.length, n || 6144);
+        lp.push(v.x, v.y, v.z, v.x*0.15, v.y*0.15, v.z*0.15);
+        lc.push(0.75, 0.28, 0.40, 0.35, 0.12, 0.18);
+      });
+    }
+    // Lifetime turnover/prune events — NOT the short graveyard ring buffer.
+    nRemoved = Number(graph && (graph.prune_events ?? graph.prune_events_total)) || grave.length || 0;
+    if(lp.length){
+      const lg = new THREE.BufferGeometry();
+      lg.setAttribute('position', new THREE.Float32BufferAttribute(lp,3));
+      if(mode==='connections'){
+        lg.setAttribute('color', new THREE.Float32BufferAttribute(lc,3));
+        lineObj = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({
+          vertexColors:true, transparent:true, opacity:0.78, depthTest:false
+        }));
+      } else {
+        lineObj = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({
+          color: mode==='firing' ? 0xffc857 : 0x8ef0c8,
+          transparent:true,
+          opacity: mode==='firing' ? 0.55 : 0.4,
+          depthTest: false
+        }));
+      }
+      lineObj.renderOrder = 2;
+      root.add(lineObj);
+      if(mode==='firing'){
+        rebuildPulses(220);
+        syncPulseGeometry();
+      }
+    }
+  }
+  window.__lastLinkCount = drawnLinks;
+  window.__connCounts = {alive:nAlive, firing:nFire, weak:nWeak, removed:nRemoved};
+
+  const legend = document.getElementById('regionLegend');
+  if(mode==='regions'){
+    // Band chips ARE the legend — pinned to each latitude, not buried in the cloud.
+    if(legend){ legend.style.display = 'none'; legend.innerHTML = ''; }
+    root.rotation.y = 0;
+    camera.position.set(0, 0.15, 3.05);
+    controls.target.set(0,0,0);
+    controls.update();
+    const rows = (liveGraph && liveGraph.regions) || regionNames.map((name,id)=>({id,name,units:regionTotals[id]}));
+    const byId = new Map(rows.map(r=>[r.id??regionNames.indexOf(r.name), r]));
+    const bl = document.getElementById('bandLabels');
+    bandAnchors = [];
+    if(bl){
+      bl.style.display = 'block';
+      const parts = [];
+      for(let s=0;s<8;s++){
+        if(!regionN[s]) continue;
+        const y = regionY[s]/regionN[s];
+        const r_xz = Math.sqrt(Math.max(0.15, 1 - y*y));
+        const hex = '#'+regionColors[s].toString(16).padStart(6,'0');
+        const r = byId.get(s) || {units:regionTotals[s], spiking_now:0};
+        bandAnchors.push({ id:s, name:regionNames[s], hex, v:new THREE.Vector3(-r_xz * 1.05, y, 0) });
+        parts.push(`<div class="band" data-band="${s}" style="border-color:${hex};color:${hex}"><i style="background:${hex}"></i><b>${regionNames[s]}</b><em>${r.units??regionTotals[s]}u · ${r.spiking_now??0}</em></div>`);
+      }
+      bl.innerHTML = parts.join('');
+      syncBandLabels();
+    }
+  } else if(legend){
+    legend.style.display = 'none';
+    legend.innerHTML = '';
+  }
+
+  if(mode==='connections' && connLegend){
+    const c = window.__connCounts || {};
+    connLegend.style.display = 'flex';
+    connLegend.innerHTML =
+      `<div class="row"><i style="background:#8ce6c6"></i><b>alive</b><em>${c.alive||0}</em></div>`+
+      `<div class="row"><i style="background:#ffd14d"></i><b>source fired</b><em>${c.firing||0}</em></div>`+
+      `<div class="row"><i style="background:#db6b8c"></i><b>weak</b><em>${c.weak||0}</em></div>`+
+      `<div class="row"><i style="background:#bf4d66"></i><b>pruned</b><em>${c.removed||0}</em></div>`;
+  }
+}
+
+function makeRegionLabel(text, hex){
+  const c = document.createElement('canvas');
+  c.width = 320; c.height = 80;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0,0,320,80);
+  ctx.fillStyle = 'rgba(8,10,16,0.88)';
+  ctx.strokeStyle = '#'+hex.toString(16).padStart(6,'0');
+  ctx.lineWidth = 4;
+  roundRect(ctx, 8, 12, 304, 56, 12); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#'+hex.toString(16).padStart(6,'0');
+  ctx.beginPath(); ctx.arc(36, 40, 10, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#f4f6fb';
+  ctx.font = '700 28px IBM Plex Sans, sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 58, 42);
+  const tex = new THREE.CanvasTexture(c);
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true, depthTest:false}));
+  spr.scale.set(0.58, 0.145, 1);
+  spr.renderOrder = 5;
+  return spr;
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+
+function syncBandLabels(){
+  const bl = document.getElementById('bandLabels');
+  if(!bl || mode!=='regions' || !bandAnchors.length) return;
+  const rect = host.getBoundingClientRect();
+  const tmp = new THREE.Vector3();
+  // Left rail at each band's screen-Y — leader line points into the latitude rim.
+  const items = bandAnchors.map(a=>{
+    tmp.set(0, a.v.y, 0); // height only; X comes from the fixed rail
+    tmp.applyMatrix4(root.matrixWorld);
+    tmp.project(camera);
+    const y = (-tmp.y * 0.5 + 0.5) * rect.height;
+    return {a, y};
+  }).sort((p,q)=>p.y-q.y);
+  const gap = 28;
+  for(let i=1;i<items.length;i++){
+    if(items[i].y < items[i-1].y + gap) items[i].y = items[i-1].y + gap;
+  }
+  // If bottom overflowed, shift the stack up.
+  const bottom = rect.height - 14;
+  if(items.length && items[items.length-1].y > bottom){
+    const shift = items[items.length-1].y - bottom;
+    items.forEach(it=>{ it.y -= shift; });
+  }
+  items.forEach(({a,y})=>{
+    const el = bl.querySelector(`[data-band="${a.id}"]`);
+    if(!el) return;
+    el.style.display = 'flex';
+    el.style.left = '10px';
+    el.style.top = Math.max(14, Math.min(bottom, y)) + 'px';
+    el.style.transform = 'translate(0,-50%)';
+  });
+}
+
+function animate(){
+  requestAnimationFrame(animate);
+  if(mode==='cells') root.rotation.y += 0.0009;
+  // Move electric sparks along live wires every frame.
+  if(mode==='firing' && pulses.length && signalEdges.length){
+    for(const p of pulses){
+      p.u += p.speed;
+      if(p.u >= 1){
+        p.u = 0;
+        p.i = (p.i + 17 + Math.floor(Math.random()*signalEdges.length)) % signalEdges.length;
+        p.speed = 0.018 + Math.random()*0.045;
+      }
+    }
+    syncPulseGeometry();
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  if(mode==='regions') syncBandLabels();
+}
+animate();
+
+function resizeMap(){
+  const w=Math.max(1, host.clientWidth), h=Math.max(1, host.clientHeight);
+  camera.aspect=w/h; camera.updateProjectionMatrix();
+  renderer.setSize(w,h,false);
+}
+window.addEventListener('resize', resizeMap);
+if(window.ResizeObserver){
+  new ResizeObserver(()=>resizeMap()).observe(host);
+}
+requestAnimationFrame(resizeMap);
+
+renderer.domElement.addEventListener('pointerdown', (ev)=>{
+  if(!liveGraph || !points) return;
+  // rough nearest-point pick in NDC
+  const rect = renderer.domElement.getBoundingClientRect();
+  const mouse = new THREE.Vector2(
+    ((ev.clientX-rect.left)/rect.width)*2-1,
+    -((ev.clientY-rect.top)/rect.height)*2+1
+  );
+  const ray = new THREE.Raycaster();
+  ray.params.Points = {threshold: 0.04};
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObject(points);
+  if(hits.length){
+    const idx = hits[0].index;
+    const node = (liveGraph.nodes||[])[idx];
+    if(node){
+      selected = node.id;
+      window.__genesisSelect && window.__genesisSelect(node);
+      build(liveGraph, window.__scrubOpts||{});
+    }
+  }
+});
+
+
+
+window.__genesis3d = {
+  setMode(m){
+    mode=m;
+    if(m==='regions'){
+      root.rotation.y = 0;
+      camera.position.set(0, 0.15, 3.05);
+      controls.target.set(0,0,0);
+      controls.update();
+    } else if(m==='connections'){
+      root.rotation.y = 0;
+      camera.position.set(0, 0.2, 2.7);
+      controls.target.set(0,0,0);
+      controls.update();
+    }
+    if(liveGraph) build(liveGraph, window.__scrubOpts||{});
+    return {mode, links: window.__lastLinkCount||0};
+  },
+  getMode(){ return mode; },
+  setGraph(g){
+    liveGraph=g;
+    // While scrubbing, keep the historical sphere; don't jump back to live graph paint.
+    if(scrubLive) build(g, window.__scrubOpts||{});
+  },
+  setFiring(ids){
+    const set = new Set(ids||[]);
+    window.__pendingLiveFiring = set;
+    // Scrubbed history must not be overwritten by the 1s /state poll.
+    if(!scrubLive) return;
+    window.__liveFiring = set;
+    if(liveGraph && liveGraph.nodes){
+      liveGraph.nodes.forEach(n=>{ n.spiking = set.has(n.id); });
+      liveGraph.spiking_now = [...set];
+    }
+    // Rebuild Firing/Connections so wires match the live spike set (throttled).
+    if(liveGraph && (mode==='firing' || mode==='connections')){
+      const now = performance.now();
+      if(now - (window.__lastFireBuild||0) > 280){
+        window.__lastFireBuild = now;
+        build(liveGraph, window.__scrubOpts||{});
+      }
+    }
+  },
+  flash(ids){
+    if(!scrubLive) return; // don't flash live imprint over a scrubbed frame
+    litSet = new Set(ids||[]);
+    if(liveGraph) build(liveGraph, window.__scrubOpts||{});
+    setTimeout(()=>{ litSet=new Set(); if(scrubLive && liveGraph) build(liveGraph, window.__scrubOpts||{}); }, 3500);
+  },
+  scrub(opts){
+    opts = opts||{live:true};
+    window.__scrubOpts = opts;
+    scrubLive = !!opts.live;
+    if(opts.live){
+      window.__scrubFiring = null;
+    } else if(Array.isArray(opts.spikeIds)){
+      window.__scrubFiring = new Set(opts.spikeIds);
+    } else {
+      window.__scrubFiring = new Set(); // explicit empty — do not fall back to live
+    }
+    if(liveGraph) build(liveGraph, opts);
+  },
+  goLive(){
+    scrubLive = true;
+    window.__scrubOpts = {live:true};
+    window.__scrubFiring = null;
+    // Restore latest live spikes if we buffered them while scrubbing.
+    if(window.__pendingLiveFiring instanceof Set){
+      window.__liveFiring = window.__pendingLiveFiring;
+      if(liveGraph && liveGraph.nodes){
+        const set = window.__liveFiring;
+        liveGraph.nodes.forEach(n=>{ n.spiking = set.has(n.id); });
+        liveGraph.spiking_now = [...set];
+      }
+    }
+    // Stay on Firing when talking — Live should resume spikes, not jump away from the neuron view.
+    if(mode!=='firing' && mode!=='connections' && mode!=='regions' && mode!=='pruned'){
+      mode = 'firing';
+    }
+    document.querySelectorAll('#tabs .tab').forEach(x=>{
+      x.classList.toggle('on', x.dataset.mode===mode);
+    });
+    camera.position.set(0, 0.35, 2.4);
+    controls.target.set(0,0,0);
+    controls.update();
+    if(liveGraph) build(liveGraph, {live:true});
+  }
+};
+</script>
+
+<script>
+const token='__TOKEN__', $=id=>document.getElementById(id);
+
+function _devZoomButtons(){
+  const tail=$('devTailBtn'), all=$('devAllBtn');
+  if(tail) tail.classList.toggle('on', devWin.mode==='tail');
+  if(all) all.classList.toggle('on', devWin.mode==='all');
+}
+function redrawDev(){
+  drawGrowth(development.length?development:timeline);
+  _devZoomButtons();
+}
+if($('devTailBtn')) $('devTailBtn').onclick = ()=>{
+  devWin={mode:'tail', frac: Math.max(0.06, Math.min(0.35, devWin.frac||0.12)), i0:0, i1:0};
+  redrawDev();
+};
+if($('devAllBtn')) $('devAllBtn').onclick = ()=>{
+  devWin={mode:'all', frac:1, i0:0, i1:0};
+  redrawDev();
+};
+if($('devZoomInBtn')) $('devZoomInBtn').onclick = ()=>{
+  if(devWin.mode==='tail'){
+    devWin.frac = Math.max(0.04, (devWin.frac||0.12)*0.7);
+  } else {
+    const n=(development.length||timeline.length||1);
+    const mid=((devWin.i0||0)+(devWin.i1||n-1))/2;
+    const half=Math.max(8, Math.floor((((devWin.i1||n-1)-(devWin.i0||0))+1)*0.35));
+    devWin.mode='manual';
+    devWin.i0=Math.max(0, Math.floor(mid-half));
+    devWin.i1=Math.min(n-1, Math.ceil(mid+half));
+  }
+  redrawDev();
+};
+if($('devZoomOutBtn')) $('devZoomOutBtn').onclick = ()=>{
+  if(devWin.mode==='tail'){
+    devWin.frac = Math.min(1, (devWin.frac||0.12)*1.45);
+    if(devWin.frac>=0.95){ devWin.mode='all'; }
+  } else if(devWin.mode==='all'){
+    /* already full */
+  } else {
+    const n=(development.length||timeline.length||1);
+    const mid=((devWin.i0||0)+(devWin.i1||n-1))/2;
+    const half=Math.max(8, Math.floor((((devWin.i1||n-1)-(devWin.i0||0))+1)*0.75));
+    devWin.i0=Math.max(0, Math.floor(mid-half));
+    devWin.i1=Math.min(n-1, Math.ceil(mid+half));
+    if(devWin.i0<=0 && devWin.i1>=n-1) devWin.mode='all';
+  }
+  redrawDev();
+};
+
+(function wireDevCanvas(){
+  const c=$('growth');
+  if(!c || c._devZoomWired) return;
+  c._devZoomWired=true;
+  c.addEventListener('wheel', (e)=>{
+    e.preventDefault();
+    const hist=development.length?development:timeline;
+    if(!hist.length) return;
+    const n=hist.length;
+    const rect=c.getBoundingClientRect();
+    const rel=Math.max(0, Math.min(1, (e.clientX-rect.left)/Math.max(rect.width,1)));
+    // Zoom toward cursor: shrink/expand window around that fraction of current view.
+    if(devWin.mode==='tail' || devWin.mode==='all'){
+      // Convert to manual window first.
+      if(devWin.mode==='tail'){
+        const span=Math.max(24, Math.floor(n*Math.max(0.04, Math.min(1, devWin.frac||0.12))));
+        devWin.i1=n-1; devWin.i0=Math.max(0, n-span);
+      } else { devWin.i0=0; devWin.i1=n-1; }
+      devWin.mode='manual';
+    }
+    let a=devWin.i0|0, b=devWin.i1|0;
+    const span=Math.max(1, b-a);
+    const pivot=a + span*rel;
+    const factor = e.deltaY<0 ? 0.82 : 1.22;
+    let half=Math.max(8, Math.floor(span*factor/2));
+    a=Math.max(0, Math.floor(pivot-half));
+    b=Math.min(n-1, Math.ceil(pivot+half));
+    if(b-a<15){ b=Math.min(n-1, a+15); a=Math.max(0, b-15); }
+    devWin.i0=a; devWin.i1=b;
+    if(a<=0 && b>=n-1) devWin.mode='all';
+    redrawDev();
+  }, {passive:false});
+
+  c.addEventListener('pointerdown', (e)=>{
+    if(e.button!==0) return;
+    const hist=development.length?development:timeline;
+    if(!hist.length) return;
+    c.setPointerCapture(e.pointerId);
+    _devDrag={x:e.clientX, i0:devWin.i0|0, i1:devWin.i1|0, n:hist.length};
+    if(devWin.mode!=='manual'){
+      // Freeze current window as manual so pan works.
+      if(devWin.mode==='tail'){
+        const span=Math.max(24, Math.floor(_devDrag.n*Math.max(0.04, Math.min(1, devWin.frac||0.12))));
+        _devDrag.i1=_devDrag.n-1; _devDrag.i0=Math.max(0, _devDrag.n-span);
+      } else { _devDrag.i0=0; _devDrag.i1=_devDrag.n-1; }
+      devWin.mode='manual';
+      devWin.i0=_devDrag.i0; devWin.i1=_devDrag.i1;
+    }
+  });
+  c.addEventListener('pointermove', (e)=>{
+    if(!_devDrag) return;
+    const rect=c.getBoundingClientRect();
+    const plotW=Math.max(1, rect.width);
+    const span=Math.max(1, (_devDrag.i1-_devDrag.i0));
+    const dx=e.clientX-_devDrag.x;
+    const dIdx=Math.round((-dx/plotW)*span);
+    let a=_devDrag.i0+dIdx, b=_devDrag.i1+dIdx;
+    if(a<0){ b-=a; a=0; }
+    if(b>_devDrag.n-1){ a-= (b-(_devDrag.n-1)); b=_devDrag.n-1; }
+    a=Math.max(0,a); b=Math.min(_devDrag.n-1,b);
+    devWin.i0=a; devWin.i1=b;
+    redrawDev();
+  });
+  c.addEventListener('pointerup', ()=>{ _devDrag=null; });
+  c.addEventListener('pointercancel', ()=>{ _devDrag=null; });
+  c.addEventListener('dblclick', ()=>{
+    devWin={mode:'tail', frac:0.12, i0:0, i1:0};
+    redrawDev();
+  });
+})();
+let graph=null, seen=new Set(), timeline=[], development=[], devSeries='tokens', devLive=true, devIdx=-1;
+// Chart window: default Tail = last ~12% of samples so the line spreads.
+let devWin={mode:'tail', frac:0.12, i0:0, i1:0};
+let _devDrag=null;
+
+function describeMapMode(){
+  const m = window.__genesis3d && window.__genesis3d.getMode ? window.__genesis3d.getMode() : 'cells';
+  const links = window.__lastLinkCount||0;
+  const e = (graph && graph.edges && graph.edges.length) || 0;
+  const fireN = window.__liveFiring?.size ?? graph?.spiking_now?.length ?? 0;
+  if(m==='signals' || m==='connections' || m==='circuits'){
+    const c = window.__connCounts || {};
+    return `Connections — ${links} sampled synapses · ${c.firing||0} firing · ${c.weak||0} weak now · ${c.removed||0} lifetime pruned (map shows recent graves only).`;
+  }
+  if(m==='firing'){
+    return `Firing now — ${fireN} cells fired · ${links} sampled outgoing connections shown.`;
+  }
+  if(m==='pruned'){
+    const g = (graph && graph.prune_graveyard) || [];
+    const life = graph && (graph.prune_events ?? graph.prune_events_total);
+    return `Pruned — sheet still ${graph?.nodes?.length||6144}/${graph?.max_units||6144}. Lifetime turnover events: ${life??'—'}. Pink dots = recent graves only (${g.length}), not the lifetime total. Removed slots are replaced immediately.`;
+  }
+  if(m==='regions'){
+    return `Regions — 8 sector bands · labels on each latitude (ingest→regulate).`;
+  }
+  return null;
+}
+document.querySelectorAll('#tabs .tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tabs .tab').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  window.__genesis3d && window.__genesis3d.setMode(b.dataset.mode);
+  const desc = describeMapMode();
+  if(desc) $('graphInfo').textContent = desc;
+});
+document.querySelectorAll('#devTabs .tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#devTabs .tab').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  devSeries=b.dataset.series;
+  drawGrowth(development.length?development:timeline);
+});
+
+function addBubble(text, who, tag){
+  const el=document.createElement('div'); el.className='bubble '+who;
+  if(tag){const t=document.createElement('div'); t.className='tag'; t.textContent=tag; el.append(t)}
+  el.append(document.createTextNode(text));
+  const feed=$('feed');
+  feed.append(el);
+  // Cap noise so Talk stays readable
+  while(feed.children.length>80) feed.removeChild(feed.firstChild);
+  feed.scrollTop=feed.scrollHeight;
+}
+
+function seriesValues(hist, key){
+  // Carry forward so older grow/prune-only points don't collapse the line to zero.
+  let last=null;
+  const alias = (key==='pruned') ? 'prune_events' : key;
+  return hist.map(h=>{
+    let v=h[alias];
+    if(v==null || v==='') v = (alias==='units' ? h.units : null);
+    if(v==null || Number.isNaN(+v)) v = last;
+    if(v==null) v = 0;
+    last = +v;
+    return +v;
+  });
+}
+
+function fmtStep(n, span){
+  n = Math.round(+n||0);
+  span = (span==null || !isFinite(span)) ? null : Math.max(0, +span);
+  // When zoomed tight, round-to-k collapses every tick to the same label.
+  if(span!=null && span < 2500){
+    if(span < 80) return String(n);
+    if(span < 400) return (n/1e3).toFixed(2)+'k';
+    return (n/1e3).toFixed(1)+'k';
+  }
+  if(n >= 1e6) return (n/1e6).toFixed(2)+'M';
+  if(n >= 1e4) return Math.round(n/1e3)+'k';
+  if(n >= 1e3) return (n/1e3).toFixed(1)+'k';
+  return String(n);
+}
+
+function drawGrowth(hist){
+  const c=$('growth'), ctx=c.getContext('2d');
+  const W=c.width, H=c.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#0f1117'; ctx.fillRect(0,0,W,H);
+  if(!hist||hist.length<1){
+    ctx.fillStyle='#c9cede'; ctx.font='14px IBM Plex Sans, sans-serif';
+    ctx.fillText('No development samples yet — wait a few seconds, then press Live again.', 16, 32);
+    return;
+  }
+  // Resolve visible index window.
+  const n=hist.length;
+  if(devWin.mode==='tail'){
+    const span=Math.max(24, Math.floor(n*Math.max(0.04, Math.min(1, devWin.frac||0.12))));
+    devWin.i1=n-1;
+    devWin.i0=Math.max(0, n-span);
+  } else if(devWin.mode==='all'){
+    devWin.i0=0; devWin.i1=n-1;
+  } else {
+    // manual: keep i0/i1 clamped
+    let a=Math.max(0, Math.min(n-1, devWin.i0|0));
+    let b=Math.max(0, Math.min(n-1, devWin.i1|0));
+    if(b<a){ const t=a; a=b; b=t; }
+    // Keep at least ~16 points so it doesn't collapse.
+    if(b-a<15){ b=Math.min(n-1, a+15); a=Math.max(0, b-15); }
+    devWin.i0=a; devWin.i1=b;
+  }
+  const view=hist.slice(devWin.i0, devWin.i1+1);
+  const baseOff=devWin.i0;
+
+  let key=devSeries;
+  let plotNote='';
+  if(key==='units'){
+    const unitYs=seriesValues(view,'units');
+    const ur=Math.max(...unitYs)-Math.min(...unitYs);
+    const hasPrune=view.some(h=>h.prune_events!=null);
+    if(ur<2 && hasPrune){
+      key='prune_events';
+      plotNote=' (units flat — lifetime pruned in window)';
+    }
+  }
+  if(key==='prune_events') plotNote = plotNote || ' (lifetime pruned in window)';
+
+  const ys=seriesValues(view, key);
+  const xs=view.map(h=>h.step);
+  const dataMinx=Math.min(...xs), dataMaxx=Math.max(...xs);
+  // All = lifetime axis from birth (step 0). Retained samples may start later.
+  const minx = (devWin.mode==='all') ? 0 : dataMinx;
+  const maxx = dataMaxx;
+  let miny=Math.min(...ys), maxy=Math.max(...ys);
+  if(maxy<=miny){ miny = miny-1; maxy = maxy+1; }
+  const pad = (maxy-miny)*0.08 || 1;
+  miny -= pad; maxy += pad;
+  const left=56, right=52, top=22, bottom=42;
+  const plotW=W-left-right, plotH=H-top-bottom;
+  const xSpan = Math.max(maxx-minx, 1);
+
+  ctx.strokeStyle='#24304a'; ctx.lineWidth=1;
+  for(let i=0;i<5;i++){
+    const y=top+plotH*i/4;
+    ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(W-right,y); ctx.stroke();
+  }
+  for(let i=0;i<=4;i++){
+    const x=left+plotW*i/4;
+    ctx.beginPath(); ctx.moveTo(x,top); ctx.lineTo(x,top+plotH); ctx.stroke();
+  }
+  const xAt = step => left+plotW*((step-minx)/xSpan);
+  const yAt = val => top+plotH-((plotH)*((val-miny)/Math.max(maxy-miny,1)));
+
+  ctx.beginPath();
+  view.forEach((h,i)=>{
+    const x=xAt(h.step), y=yAt(ys[i]);
+    i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  });
+  ctx.lineTo(xAt(view[view.length-1].step), top+plotH);
+  ctx.lineTo(xAt(view[0].step), top+plotH);
+  ctx.closePath();
+  ctx.fillStyle=(key==='prune_events')?'rgba(208,138,160,0.18)':'rgba(143,206,184,0.15)';
+  ctx.fill();
+
+  ctx.strokeStyle=(key==='prune_events')?'#d08aa0':'#8fceb8'; ctx.lineWidth=3; ctx.beginPath();
+  view.forEach((h,i)=>{
+    const x=xAt(h.step), y=yAt(ys[i]);
+    i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  });
+  ctx.stroke();
+
+  const lastY=yAt(ys[ys.length-1]), lastX=xAt(view[view.length-1].step);
+  ctx.fillStyle='#e0c37a'; ctx.beginPath(); ctx.arc(lastX,lastY,4.5,0,Math.PI*2); ctx.fill();
+
+  ctx.fillStyle='#d08aa0';
+  view.forEach((h,i)=>{
+    if(h.kind!=='prune' && !h.removed) return;
+    ctx.beginPath(); ctx.arc(xAt(h.step), yAt(ys[i]), 3.5,0,Math.PI*2); ctx.fill();
+  });
+
+  // Scrub cursor (map global idx into view if visible)
+  const gIdx = devLive ? hist.length-1 : Math.max(0, Math.min(hist.length-1, devIdx|0));
+  const cur=hist[gIdx];
+  if(cur && gIdx>=devWin.i0 && gIdx<=devWin.i1){
+    const vi=gIdx-baseOff;
+    const x=xAt(cur.step);
+    ctx.strokeStyle='#a8b6de'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(x,top); ctx.lineTo(x,top+plotH); ctx.stroke();
+    const val=ys[vi];
+    const dSteps = Math.max(1, maxx-minx);
+    const dVal = ys[ys.length-1]-ys[0];
+    const per1k = (dVal/dSteps)*1000;
+    if($('devPoint')) $('devPoint').textContent =
+      `${devLive?'LIVE':'VIEW'} · step ${cur.step}: ${key}=${val}`+
+      (cur.units!=null?` · units ${cur.units}`:'')+
+      (cur.tokens!=null?` · tokens ${cur.tokens}`:'')+
+      (cur.vocab!=null?` · vocab ${cur.vocab}`:'')+
+      (cur.spikes!=null?` · spikes/step ${cur.spikes}`:'')+
+      (cur.experiences!=null?` · experiences ${cur.experiences}`:'')+
+      (cur.prune_events!=null?` · pruned ${cur.prune_events}`:'')+
+      ` · Δ${key} ≈ ${per1k>=0?'+':''}${per1k.toFixed(2)} /1000 steps (this window)`;
+  } else if(cur && $('devPoint')){
+    $('devPoint').textContent = `step ${cur.step} is outside zoom window — pan/Tail/All to bring it in`;
+  }
+
+  ctx.fillStyle='#c9cede'; ctx.font='12px IBM Plex Mono, monospace';
+  ctx.fillText(String(Math.round(maxy)), 4, top+10);
+  ctx.fillText(String(Math.round(miny)), 4, top+plotH);
+  if(key==='prune_events'){ ctx.fillStyle='#d08aa0'; ctx.fillText('pruned (lifetime)', W-160, 18); }
+  else { ctx.fillStyle='#c9cede'; ctx.fillText(key, W-120, 18); }
+
+  ctx.strokeStyle='#3a4660'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(left, top+plotH); ctx.lineTo(W-right, top+plotH); ctx.stroke();
+  ctx.fillStyle='#8b91a3'; ctx.font='11px IBM Plex Mono, monospace';
+  for(let i=0;i<=4;i++){
+    const step = minx + xSpan*i/4;
+    const x = left + plotW*i/4;
+    ctx.beginPath(); ctx.moveTo(x, top+plotH); ctx.lineTo(x, top+plotH+5); ctx.stroke();
+    const label = 'step '+fmtStep(step, xSpan);
+    ctx.textAlign = i===0 ? 'left' : (i===4 ? 'right' : 'center');
+    ctx.fillText(label, x, top+plotH+18);
+  }
+  ctx.textAlign='left';
+  ctx.fillStyle='#6b7280'; ctx.font='10px IBM Plex Sans, sans-serif';
+  let zlab = devWin.mode==='all' ? 'from step 0'
+    : (devWin.mode==='tail' ? ('tail ~'+Math.round((devWin.frac||0.12)*100)+'%')
+    : ('zoom '+ (devWin.i1-devWin.i0+1) +' pts'));
+  if(devWin.mode==='all' && dataMinx>0){
+    plotNote += ` · samples retained from step ${fmtStep(dataMinx, null)} (earlier discarded)`;
+  }
+  ctx.fillText('scroll=zoom · drag=pan · '+zlab+plotNote, left, H-6);
+  if($('devZoomLabel')) $('devZoomLabel').textContent =
+    (devWin.mode==='all'
+      ? `steps 0–${fmtStep(maxx, xSpan)} · data from ${fmtStep(dataMinx, null)} · ${view.length} pts · ${zlab}`
+      : `steps ${fmtStep(minx, xSpan)}–${fmtStep(maxx, xSpan)} · ${view.length} pts · ${zlab}`);
+}
+
+
+function renderTempo(t){
+  if(!t) return;
+  if($('tSteps')) $('tSteps').textContent = (t.steps_per_sec??'—');
+  if($('tSpikes')) $('tSpikes').textContent = (t.spikes_per_sec??'—');
+  if($('tPerStep')) $('tPerStep').textContent = (t.spikes_per_step??'—');
+  if($('tTok')) $('tTok').textContent = (t.tokens_per_sec??'—');
+  if($('tGrow')) $('tGrow').textContent = `${t.growth_events_per_sec??0} · ${t.prune_events_per_sec??0}`;
+  const why = (t.why_not_faster||[]).join(' ');
+  if($('whySlow')) $('whySlow').textContent = why || 'RAM + lock sharing cap speed on this Mac.';
+}
+
+function neuronRowsFromGraph(){
+  const nodes=graph&&graph.nodes;
+  if(!nodes||!nodes.length) return null;
+  const rows=nodes.map(n=>({
+    id:n.id, score:+(n.score||0), fire:+(n.fire||0),
+    influence:+(n.influence||0), prune_risk:!!(n.weak||n.prune_risk), spiking:!!n.spiking
+  }));
+  rows.sort((a,b)=>b.score-a.score);
+  return {strongest:rows.slice(0,12), weakest:rows.slice(-12).reverse(), scored_from:'graph'};
+}
+
+function renderNeurons(board){
+  $('neuronSrc').textContent = board&&board.scored_from ? `scored from ${board.scored_from}` : '—';
+  const fmt=rows=>{
+    if(!rows||!rows.length) return '<tr><td colspan="5">No unit scores yet</td></tr>';
+    return rows.map(r=>{
+      const flags=[];
+      if(r.spiking) flags.push('<span class="pill hot">spike</span>');
+      if(r.prune_risk) flags.push('<span class="pill risk">weak</span>');
+      if(!flags.length) flags.push('<span class="pill ok">live</span>');
+      return `<tr><td>${r.id}</td><td>${(+r.score).toFixed(3)}</td><td>${(+r.fire).toFixed(3)}</td><td>${(+r.influence).toFixed(3)}</td><td>${flags.join(' ')}</td></tr>`;
+    }).join('');
+  };
+  $('strongBody').innerHTML=fmt(board&&board.strongest);
+  $('weakBody').innerHTML=fmt(board&&board.weakest);
+}
+
+function renderDone(p){
+  const d=p.done||{};
+  const cells=[
+    ['tokens', d.tokens??'—'],
+    ['vocab', d.vocab??'—'],
+    ['research', d.research_hits??p.research_hit_count??'—'],
+    ['experiences', d.experience_count??p.experience_count??'—'],
+    ['units', `${d.units??'—'}/${d.max_units??'—'}`],
+    ['growth', d.growth_events??'—'],
+    ['prunes', d.prune_events??'—'],
+    ['sources', d.visited_sources??'—'],
+  ];
+  $('doneKpis').innerHTML=cells.map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join('');
+  const chips=(arr,box)=>{
+    $(box).replaceChildren(...(arr||[]).slice(0,18).map(x=>{
+      const el=document.createElement('span'); el.className='chip';
+      el.innerHTML=`${x.name||x}<em>${x.tokens??''}</em>`;
+      return el;
+    }));
+  };
+  chips(d.domains,'domains');
+  chips(d.top_sources,'sources');
+}
+
+function escapeHtml(s){
+  return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderExperiences(p, stepNow){
+  const all=p.experiences_all || [];
+  const total = p.experience_count ?? all.length;
+  $('expCount').textContent = total ? `(${total} lifetime · ${all.length} listed)` : '';
+  const box=$('expList');
+  const nowBox=$('expNow');
+  const head=$('expNowHead');
+  if(!all.length){
+    if(box) box.innerHTML='<div class="exp-item muted">No encounters recorded yet.</div>';
+    if(nowBox) nowBox.innerHTML='<div class="exp-item muted">Waiting for the next encounter…</div>';
+    if(head) head.textContent = p.currently ? ('Absorbing now: '+p.currently) : '—';
+    return;
+  }
+  const rows=[...all].sort((a,b)=>(Number(b.step)||0)-(Number(a.step)||0));
+  const latest = Number(rows[0].step)||0;
+  const curStep = Number(stepNow||latest);
+  // "Right now" = latest encounter + anything within ~2k steps, plus live absorb line.
+  const live = rows.filter(x => (curStep - (Number(x.step)||0)) <= 2500).slice(0, 8);
+  if(head){
+    head.textContent =
+      (p.currently ? (`Now absorbing: ${p.currently} · `) : '') +
+      `latest encounter step ${latest} · lifetime ${total}`;
+  }
+  if(nowBox){
+    const liveRows = live.length ? live : rows.slice(0,5);
+    nowBox.innerHTML = liveRows.map(x=>`
+      <div class="exp-item">
+        <div class="lab">${escapeHtml(x.label||'(untitled)')}</div>
+        <div class="meta">${escapeHtml(x.kind||'experience')} · step ${x.step||'—'} · ×${x.count||1}${
+          (curStep-(Number(x.step)||0))<=400 ? ' · RECENT' : ''
+        }</div>
+        <div class="det">${escapeHtml(x.detail||'')}</div>
+      </div>`).join('');
+  }
+  if(box){
+    box.innerHTML=rows.slice(0,120).map(x=>`
+      <div class="exp-item">
+        <div class="lab">${escapeHtml(x.label||'(untitled)')}</div>
+        <div class="meta">${escapeHtml(x.kind||'experience')} · step ${x.step||'—'} · ×${x.count||1}</div>
+        <div class="det">${escapeHtml(x.detail||'')}</div>
+      </div>`).join('');
+  }
+}
+
+function renderGrave(list){
+  const rows = list||[];
+  const life = (graph && (graph.prune_events ?? graph.prune_events_total)) || null;
+  $('graveCount').textContent = life!=null
+    ? `(lifetime ${Number(life).toLocaleString()} turnover events · showing ${Math.min(80, rows.length)} recent graves)`
+    : (rows.length?`(${rows.length} recent graves)`:'');
+  if(!rows.length){
+    $('graveList').innerHTML='<div class="exp-item muted">No recent graves yet. At the unit ceiling, turnover replaces weak cells (−N/+N, size stays 6144).</div>';
+    return;
+  }
+  $('graveList').innerHTML=[...rows].reverse().slice(0,80).map(p=>`
+    <div class="exp-item">
+      <div class="lab">replaced slot #${p.id}</div>
+      <div class="meta">step ${p.step} · ${escapeHtml(p.region||'')} · score ${Number(p.score||0).toFixed(3)} · fire ${Number(p.fire||0).toFixed(3)} · slot rewired as newborn</div>
+    </div>`).join('');
+}
+
+function setupScrub(hist){
+  timeline = hist||[];
+  const scrub=$('scrub');
+  window.__scrubProgrammatic = true;
+  try{
+    scrub.max = Math.max(0, timeline.length-1);
+    if(scrubLive){
+      scrub.value = scrub.max;
+      $('scrubLabel').textContent = 'live';
+    }
+  }finally{
+    window.__scrubProgrammatic = false;
+  }
+}
+
+function setupDevScrub(hist){
+  development = hist||[];
+  const scrub=$('devScrub');
+  if(!scrub) return;
+  scrub.max = Math.max(0, development.length-1);
+  if(devLive){
+    scrub.value = scrub.max;
+    $('devScrubLabel').textContent = 'live';
+    devIdx = development.length-1;
+  }
+  drawGrowth(development.length?development:timeline);
+}
+
+function renderRegions(rows){
+  const box=$('regionList');
+  if(!box) return;
+  if(!rows||!rows.length){ box.innerHTML='<div class="exp-item muted">No region scores yet.</div>'; return; }
+  box.innerHTML=rows.map(r=>`
+    <div class="exp-item">
+      <div class="lab">${escapeHtml(r.name)} <span class="muted">#${r.id}</span></div>
+      <div class="meta">units ${r.units} · firing ${r.spiking_now} · fire ${Number(r.mean_fire||0).toFixed(3)} · score ${Number(r.score||0).toFixed(3)}</div>
+      <div class="det">activity ${Number(r.mean_activity||0).toFixed(3)} · plastic ${Number(r.plastic ?? r.plastic_diag ?? 0).toFixed(3)}${(Number(r.plastic ?? r.plastic_diag ?? 0)>0.05)?' · rewiring':''}</div>
+    </div>`).join('');
+}
+
+$('scrub').oninput = e=>{
+  // Ignore programmatic slider moves from Live / setupScrub.
+  if(window.__scrubProgrammatic) return;
+  const i = +e.target.value;
+  scrubIndex = i;
+  scrubLive = false;
+  const h = timeline[i];
+  if(!h){ $('scrubLabel').textContent='—'; return; }
+  const fu = Math.max(1, Number(h.units)||1); // never forceUnits=0 (blank sphere)
+  const ids = Array.isArray(h.spike_ids) ? h.spike_ids : null;
+  const nFire = ids ? ids.length : (h.spikes!=null ? Number(h.spikes) : null);
+  const hasSnap = !!(ids && ids.length);
+  $('scrubLabel').textContent =
+    `step ${h.step} · ${h.units} units`+
+    (h.kind?(' · '+h.kind):'')+
+    (h.removed?(' · -'+h.removed):'')+
+    (nFire!=null?(` · ${nFire} fired`):'');
+  // Jump to Firing now so scrubbed spikes are visible (same yellow map language).
+  if(window.__genesis3d){
+    const tabs = document.querySelectorAll('#tabs .tab');
+    tabs.forEach(x=>x.classList.toggle('on', x.dataset.mode==='firing'));
+    window.__genesis3d.setMode('firing');
+    window.__genesis3d.scrub({live:false, forceUnits:fu, spikeIds: ids||[]});
+  }
+  if(hasSnap){
+    $('graphInfo').textContent =
+      `HISTORY step ${h.step} — ${ids.length} recorded firing cells`+
+      (h.spikes!=null && h.spikes>ids.length ? ` (of ${h.spikes} that step)` : '')+
+      ` · ${h.units} units · scrub locked (Live to resume)`;
+  } else {
+    $('graphInfo').textContent =
+      `HISTORY step ${h.step} — no spike snapshot on this older frame`+
+      (h.spikes!=null?` (count was ${h.spikes})`:'')+
+      `. New samples after restart store which cells fired. Press Live for current firing.`;
+  }
+};
+$('liveBtn').onclick = ()=>{
+  scrubLive = true;
+  scrubIndex = -1;
+  window.__scrubProgrammatic = true;
+  try{
+    $('scrub').max = Math.max(0, timeline.length-1);
+    $('scrub').value = $('scrub').max;
+  }finally{
+    window.__scrubProgrammatic = false;
+  }
+  $('scrubLabel').textContent = 'live';
+  if(window.__genesis3d && window.__genesis3d.goLive) window.__genesis3d.goLive();
+  else if(window.__genesis3d) window.__genesis3d.scrub({live:true});
+  $('graphInfo').textContent = 'LIVE map — orbit/zoom; cells restored to full current brain.';
+  loadGraph();
+};
+$('devScrub').oninput = e=>{
+  devLive=false;
+  devIdx=+e.target.value;
+  const h=development[devIdx];
+  $('devScrubLabel').textContent = h ? `step ${h.step}` : '—';
+  drawGrowth(development.length?development:timeline);
+};
+$('devLiveBtn').onclick = ()=>{
+  devLive=true;
+  if(!development.length && timeline.length) development=timeline;
+  $('devScrub').max = Math.max(0, development.length-1);
+  $('devScrub').value=$('devScrub').max;
+  $('devScrubLabel').textContent='live';
+  devIdx=development.length-1;
+  // Live follows the tip — keep a tight tail window so the line spreads.
+  if(devWin.mode==='all' || !devWin.mode){ devWin={mode:'tail', frac:0.12, i0:0, i1:0}; }
+  else if(devWin.mode==='manual'){ /* keep user's zoom */ }
+  else { devWin.mode='tail'; }
+  redrawDev();
+  refresh();
+};
+
+window.__genesisSelect = (node)=>{
+  const job = node.region || 'unknown';
+  const why = node.weak
+    ? 'Marked weak — bottom quartile; likely next to be replaced in turnover.'
+    : (node.spiking ? 'Firing this step — passing a spike into its wiring.' : 'Quiet this step — still in the sheet, waiting for drive.');
+  $('graphInfo').textContent =
+    `Unit #${node.id} · job=${job} · fire ${Number(node.fire||0).toFixed(3)} · score ${Number(node.score||0).toFixed(3)} · `+
+    `${node.spiking?'FIRING':'quiet'}${node.weak?' · weak':''}. ${why}`;
+};
+
+async function loadGraph(){
+  try{
+    const next=await(await fetch('/graph?max_edges=2500',{cache:'no-store'})).json();
+    if(next && (next.units>0 || (next.nodes&&next.nodes.length))) graph=next;
+    else if(!graph) graph=next;
+    if(!graph) return;
+    // First successful graph: force Live camera + full cell set (avoids blank scrub-0).
+    if(!window.__mapBooted){
+      window.__mapBooted = true;
+      scrubLive = true;
+      if(window.__genesis3d && window.__genesis3d.goLive) window.__genesis3d.goLive();
+    }
+    window.__genesis3d && window.__genesis3d.setGraph(graph);
+    const hist = graph.unit_history || timeline;
+    setupScrub(hist);
+    const dev = graph.development || development;
+    if(dev && dev.length) setupDevScrub(dev);
+    else drawGrowth(hist);
+    if(graph.regions) renderRegions(graph.regions);
+    const u=graph.units??0, mu=graph.max_units??'—', ge=graph.growth_events??0, pe=graph.prune_events??0;
+    $('growthStat').textContent =
+      `${Number(u).toLocaleString()} / ${mu} units alive · `+
+      `${Number(ge).toLocaleString()} growth events (lifetime) · `+
+      `${Number(pe).toLocaleString()} prune/turnover events (lifetime) · `+
+      `chart: ${devSeries}`;
+    $('growthNote').textContent =
+      'Lifetime totals — not the short ring-buffer length. At the ceiling, growth≈turnover: same sheet size, new cell slots + rewired weights. Experiences/tokens/vocab tabs are also lifetime counts.';
+
+    const sel = ($('graphInfo').textContent||'').startsWith('Selected');
+    const modeDesc = describeMapMode();
+    if(!sel){
+      $('graphInfo').textContent = modeDesc || (
+        `${u} cells · ${(graph.edges||[]).length} connections shown · firing ${(graph.spiking_now||[]).length}`+
+        (graph.busy?' · cached':'')
+      );
+    }
+    const fromGraph=neuronRowsFromGraph();
+    if(fromGraph) renderNeurons(fromGraph);
+    if(graph.tempo) renderTempo(graph.tempo);
+    if(graph.prune_graveyard) renderGrave(graph.prune_graveyard);
+  }catch(e){}
+}
+
+async function loadResources(){
+  try{
+    const r=await(await fetch('/resources',{cache:'no-store'})).json();
+    if(!r.ok){$('cpu').textContent='CPU n/a'; return}
+    const p=r.process||{}, s=r.system||{};
+    const share=p.cpu_machine_percent??null;
+    const raw=p.cpu_percent??0;
+    $('cpu').textContent=
+      `Genesis ${(share!=null?share:raw).toFixed?.(1)??'—'}% of machine`+
+      ` (${Number(raw).toFixed(0)}%·cores · ${p.processes??1} procs · ${p.farm_workers??0} farm)`+
+      ` · system ${s.cpu_percent?.toFixed?.(1)??'—'}%`;
+    $('cpuBar').style.width=Math.min(100, share!=null?share:(raw/(r.ncpu||1)))+'%';
+    $('ram').textContent=`Genesis RAM ${p.ram_mb||'—'} MB (${p.ram_percent||'—'}%) · system ${s.ram_percent||'—'}% used`;
+    $('ramBar').style.width=Math.min(100,p.ram_percent||0)+'%';
+    const g=r.gpu||{};
+    $('gpu').textContent=g.available?`GPU: ${(g.devices||[]).map(d=>d.name).join(', ')||'—'} — ${r.note||''}`:(r.note||'GPU info unavailable');
+  }catch(e){}
+}
+
+async function refresh(){
+  try{
+    const s=await(await fetch('/state',{cache:'no-store'})).json();
+    if(s.busy && !s.plain){ $('status').textContent='Alive · busy'; return; }
+    const p=s.plain||{};
+    $('status').textContent=s.error?'Problem: '+s.error:(s.busy?'Alive · cached':'Alive');
+    $('stage').textContent=`${p.age||''} · ${(p.stage||{}).plain||''}`;
+    $('learningPlain').textContent=p.learning_plain||'—';
+    $('currently').textContent='Now: '+(p.currently||'idle');
+    $('words').textContent='Words: '+((p.words_it_uses||[]).slice(0,18).join(' · ')||'—');
+    $('recentLearn').replaceChildren(...(p.recent_learnings||[]).map(t=>{
+      const li=document.createElement('li'); li.textContent=t; return li;
+    }));
+    renderDone(p);
+    renderExperiences(p, s.step);
+    if(p.tempo) renderTempo(p.tempo);
+    if(p.timeline) setupScrub(p.timeline);
+    if(p.development && p.development.length) setupDevScrub(p.development);
+    if(p.regions) renderRegions(p.regions);
+    if(p.prune_graveyard) renderGrave(p.prune_graveyard);
+    // Live firing overlay from /state (updates every second — not stuck on old graph cache).
+    // While scrubbing, setFiring buffers only; do not overwrite HISTORY graphInfo.
+    const liveSpikes = Array.isArray(s.spikes) ? s.spikes : (p.lit||[]);
+    if(window.__genesis3d && (Array.isArray(s.spikes) || Array.isArray(p.lit))){
+      window.__genesis3d.setFiring(liveSpikes);
+      if(scrubLive && (document.querySelector('.tab.on')||{}).dataset?.mode==='firing'){
+        $('graphInfo').textContent = `Firing now — ${liveSpikes.length} cells fired · step ${s.step??'—'} · ${window.__lastLinkCount??0} sampled outgoing connections shown.`;
+      }
+    }
+    if(p.neurons && !neuronRowsFromGraph()) renderNeurons(p.neurons);
+    // Success Contract (five gates) — never a consciousness certificate.
+    renderSuccessContract(s.success_contract || {});
+    // Mechanism Lab (experience investigation) — never a consciousness certificate.
+    renderMechanism(s.mechanism_lab || p.mechanism || s.subjective_lab || p.subjective || {});
+    // Development competence — separate panel.
+    const size=s.size||{}, lang=s.language||{}, energy=s.energy||{}, struct=s.structure||{};
+    const units=size.units??s.units??0, maxU=size.max_units??0;
+    const net=$('netStatus');
+    if(net) net.textContent = `${units} / ${maxU||'—'} units · step ${(s.step||0).toLocaleString?.()||s.step}`;
+    if($('netScore')) $('netScore').textContent =
+      `spikes/step ${energy.spikes_last??'—'} · tokens ${(lang.tokens_seen||0).toLocaleString?.()||lang.tokens_seen||0}`+
+      ` · vocab ${lang.vocab_size??lang.vocab??'—'} · growth ${struct.growth_events??0} · prune ${struct.prune_events??0}`;
+    if($('netPlain')) $('netPlain').textContent =
+      p.currently || lang.status_msg || lang.status || 'absorbing / spiking / turning over';
+    const gatesBox=$('netGates');
+    if(gatesBox){
+      const done=p.done||{};
+      const rows=[
+        {label:'units (cells alive)', plain:`${units}/${maxU||'—'}`, ratio:maxU?units/maxU:0, on:!!maxU && units>=maxU*0.9},
+        {label:'tokens (text eaten)', plain:String(done.tokens??lang.tokens_seen??'—'), ratio:Math.min(1,(done.tokens||lang.tokens_seen||0)/500000), on:(done.tokens||lang.tokens_seen||0)>=500000},
+        {label:'vocab (word-shapes)', plain:String(done.vocab??lang.vocab_size??'—'), ratio:Math.min(1,(done.vocab||lang.vocab_size||0)/20000), on:(done.vocab||lang.vocab_size||0)>=20000},
+        {label:'encounters (scenes)', plain:String(done.experience_count??p.experience_count??'—'), ratio:Math.min(1,(done.experience_count||p.experience_count||0)/40), on:(done.experience_count||p.experience_count||0)>=40},
+        {label:'research (self-lookups)', plain:String(done.research_hits??p.research_hit_count??'—'), ratio:Math.min(1,(done.research_hits||p.research_hit_count||0)/80), on:(done.research_hits||p.research_hit_count||0)>=80},
+      ];
+      gatesBox.innerHTML = rows.map(g=>{
+        const pct=Math.round(100*Math.min(1, Number(g.ratio||0)));
+        return `<div style="background:#141722;border:1px solid #2a3140;border-radius:8px;padding:8px 10px${g.on?';border-color:#2f6b4f':''}"><b style="display:block;font:600 12px/1.2 IBM Plex Mono,monospace">${escapeHtml(g.label)}</b>`+
+          `<span style="font:500 11px/1.3 IBM Plex Mono,monospace;color:#8b91a3">${escapeHtml(String(g.plain))}</span>`+
+          `<div style="height:5px;background:#232631;border-radius:99px;overflow:hidden;margin-top:6px"><i style="display:block;height:100%;width:${pct}%;background:${g.on?'#8fceb8':'#d6b36a'}"></i></div></div>`;
+      }).join('');
+    }
+    // Keep Talk clean: at most one live ask banner — never flood with research WORDS.
+    const asks=(p.saying||s.outbox||[]).filter(m=>{
+      const kind=String(m.kind||'').toLowerCase();
+      return !kind || kind==='ask';
+    });
+    const latestAsk=asks.length?asks[asks.length-1]:null;
+    if(latestAsk){
+      const key=(latestAsk.step||0)+':'+(latestAsk.text||'');
+      if(!seen.has(key)){
+        seen.add(key);
+        // Replace prior ask bubbles so the thread stays yours.
+        [...$('feed').querySelectorAll('.bubble.ask')].forEach(el=>el.remove());
+        addBubble(latestAsk.text||'','genesis ask','asking you');
+      }
+    }
+  }catch(e){$('status').textContent='Disconnected'}
+}
+
+function renderSuccessContract(sc){
+  sc = sc || {};
+  const yes = !!sc.success_established;
+  const passed = sc.gates_passed??0;
+  const total = sc.gates_total??5;
+  const line =
+    `SUCCESS_ESTABLISHED = ${sc.success_established_plain || (yes?'YES':'NO')} · ${passed} of ${total} gates PASS`;
+  if($('contractStatus')){
+    $('contractStatus').textContent = line;
+    $('contractStatus').style.color = yes ? 'var(--teal)' : 'var(--rose)';
+  }
+  if($('contractOnDev')){
+    $('contractOnDev').textContent = `Success Contract: ${passed} of ${total} gates PASS · SUCCESS_ESTABLISHED = ${yes?'YES':'NO'} (not consciousness)`;
+    $('contractOnDev').style.color = yes ? 'var(--teal)' : 'var(--rose)';
+  }
+  if($('contractPlain')){
+    $('contractPlain').textContent = sc.plain || sc.session_finding ||
+      'Loading success contract… Engineering pass ≠ experience.';
+  }
+  const box = $('contractGates');
+  if(box){
+    const gates = sc.gates || [];
+    if(!gates.length){
+      box.innerHTML = '<div class="muted">Contract ledger not in /state yet — soft-restart Genesis after deploying success_contract.py, then hard-refresh.</div>';
+    } else {
+      box.innerHTML = gates.map((g,i)=>{
+        const st = g.status || 'UNVERIFIED';
+        return `<div class="gate-card ${escapeHtml(st)}">`+
+          `<div class="gst">Gate ${i+1}: ${escapeHtml(st)}</div>`+
+          `<div class="title" style="margin-top:4px">${escapeHtml(g.name||g.id||'')}</div>`+
+          `<div class="ev"><b>Need:</b> ${escapeHtml(g.requirement||'')}</div>`+
+          `<div class="comp"><b>Gap:</b> ${escapeHtml(g.remaining_gap||'')}</div>`+
+          `<div class="live"><b>Next:</b> ${escapeHtml(g.next_justified_experiment||'')}</div>`+
+          `</div>`;
+      }).join('');
+    }
+  }
+  if($('contractWarn') && Array.isArray(sc.prohibition)){
+    $('contractWarn').textContent = (sc.session_finding? sc.session_finding+' ':'') + sc.prohibition.join(' ');
+  }
+}
+
+const contractAuditBtn = $('contractAuditBtn');
+if(contractAuditBtn) contractAuditBtn.onclick = async ()=>{
+  contractAuditBtn.disabled = true;
+  if($('contractPlain')) $('contractPlain').textContent = 'Writing audit (no weight mutation)…';
+  try{
+    const a = await postFounder('run success audit');
+    if($('contractPlain')) $('contractPlain').textContent = a.answer || a.error || 'done';
+    addBubble(a.answer||a.error||'…','genesis','contract');
+    refresh();
+  }catch(e){
+    if($('contractPlain')) $('contractPlain').textContent = 'Audit failed — core busy or code not loaded yet.';
+  }finally{
+    contractAuditBtn.disabled = false;
+  }
+};
+
+function renderMechanism(lab){
+  lab = lab || {};
+  const live = lab.live || {};
+  const pci = (live.pci_lite || {}).value;
+  if($('mechStatus')) $('mechStatus').textContent =
+    `Mechanism Lab · regime ${live.regime||lab.regimes_supported?.[0]||'awake'} · no experience claim`;
+  if($('mechPlain')) $('mechPlain').textContent = lab.plain || 'Loading mechanism measurements…';
+  if($('mechLive')){
+    $('mechLive').innerHTML = [
+      ['PCI-lite', pci??'—'],
+      ['endo ratio', live.endogenous_ratio??'—'],
+      ['integration', live.integration_proxy??'—'],
+      ['differentiate', live.differentiation??'—'],
+      ['workspace', live.workspace_energy??'—'],
+      ['self-state', live.self_state_energy??'—'],
+      ['LZ', live.lz_complexity??'—'],
+      ['spikes', live.spikes_last??'—'],
+    ].map(([k,v])=>`<div><b>${escapeHtml(String(v))}</b><span>${escapeHtml(k)}</span></div>`).join('');
+  }
+  const box=$('mechCatalog');
+  if(box){
+    const rows = lab.catalog || [];
+    if(!rows.length){
+      box.innerHTML = '<div class="muted">Mechanism catalog not in this /state payload yet — hard-refresh after restart.</div>';
+    } else {
+      box.innerHTML = rows.map(m=>{
+        const impl = m.in_genesis||'';
+        const cls = impl==='implemented'?'impl':(impl==='measured'?'meas':(impl==='partial'?'partial':''));
+        const liveBits = m.live ? Object.entries(m.live).map(([k,v])=>`${k}=${typeof v==='object'?JSON.stringify(v):v}`).join(' · ') : '';
+        return `<div class="mech-card ${cls}">`+
+          `<div class="title">${escapeHtml(m.name)} · <em style="color:#8b91a3;font-style:normal">${escapeHtml(impl)}</em></div>`+
+          `<div class="ev">${escapeHtml(m.human_evidence||'')}</div>`+
+          `<div class="comp">Competing: ${escapeHtml(m.competing||'')}</div>`+
+          `<div class="live">In Genesis: ${escapeHtml(m.role||'')} ${liveBits?('· '+escapeHtml(liveBits)):''}</div>`+
+          `</div>`;
+      }).join('');
+    }
+  }
+  if($('mechWarn') && Array.isArray(lab.uncertainties)){
+    $('mechWarn').textContent = lab.uncertainties.join(' ');
+  }
+}
+
+const visualFeedbackRun = $('visualFeedbackRun');
+let visualFeedbackTimer;
+
+async function refreshVisualFeedback(){
+  clearTimeout(visualFeedbackTimer);
+  try {
+    const response = await fetch('/visual-feedback', {cache:'no-store'});
+    if(!response.ok) throw new Error('Trial endpoint returned ' + response.status);
+    const {running, result, error} = await response.json();
+    visualFeedbackRun.disabled = running;
+    const status = $('visualFeedbackStatus');
+    const summary = $('visualFeedbackSummary');
+    if(result){
+      const labels = {
+        supported:'Feedback effect detected',
+        not_supported:'Feedback effect did not meet criterion',
+        inconclusive:'Inconclusive',
+      };
+      const explanation = {
+        supported:'Interrupting the return path reduced the late color signal more than the comparison cut.',
+        not_supported:'The colors reached the next sector, but the late signal did not meet the feedback criterion across all trials.',
+        inconclusive:result.phases.every(p => p.checks.early_trajectories_match)
+          ? 'The early color signal in the next sector stayed below the test threshold.'
+          : 'The early trajectories differed before the cut, so the trial could not isolate feedback.',
+      };
+      status.textContent = labels[result.verdict] || 'Unknown result';
+      summary.textContent = explanation[result.verdict];
+      const peak = key => Math.max(...result.phases.map(p => p.conditions.intact[key])).toPrecision(3);
+      const fields = [
+        ['Checkpoint step', Number(result.step).toLocaleString()],
+        [result.protocol.input === 'one_step_spike_clamp' ? 'Input spike separation' : 'Input voltage separation', peak('early_input_separation')],
+        ['Early relay separation', peak('early_relay_separation')],
+        ['Late sensory separation', peak('late_sense_separation')],
+      ];
+      $('visualFeedbackMetrics').innerHTML = fields.map(([label, value]) =>
+        `<div><b>${escapeHtml(value)}</b><span>${escapeHtml(label)}</span></div>`
+      ).join('');
+    } else {
+      status.textContent = 'Ready for first trial';
+      summary.textContent = '';
+    }
+    if(error) summary.textContent = error;
+    if(running){
+      status.textContent = 'Running on a saved checkpoint…';
+      visualFeedbackTimer = setTimeout(refreshVisualFeedback, 2000);
+    }
+  } catch (error) {
+    $('visualFeedbackStatus').textContent = 'Trial data unavailable';
+    visualFeedbackRun.disabled = false;
+    visualFeedbackTimer = setTimeout(refreshVisualFeedback, 3000);
+  }
+}
+
+visualFeedbackRun.onclick = async () => {
+  visualFeedbackRun.disabled = true;
+  try{
+    const response = await fetch('/visual-feedback', {method:'POST', headers:{'X-Genesis-Token':token}});
+    const body = await response.json();
+    if(!response.ok && !body.running) throw new Error(body.error || 'Could not start the trial.');
+    await refreshVisualFeedback();
+  }catch(error){
+    $('visualFeedbackSummary').textContent = error.message;
+    visualFeedbackRun.disabled = false;
+  }
+};
+
+async function postFounder(message){
+  const r=await fetch('/message',{method:'POST',headers:{'Content-Type':'application/json','X-Genesis-Token':token},body:JSON.stringify({message})});
+  const a=await r.json().catch(()=>({error:'bad response'}));
+  if(r.status===503 || a.busy){
+    await new Promise(res=>setTimeout(res,700));
+    const r2=await fetch('/message',{method:'POST',headers:{'Content-Type':'application/json','X-Genesis-Token':token},body:JSON.stringify({message})});
+    return r2.json().catch(()=>({error:'bad response'}));
+  }
+  return a;
+}
+
+const mechBtn=$('mechExpBtn');
+if(mechBtn) mechBtn.onclick=async()=>{
+  mechBtn.disabled=true;
+  $('mechExpOut').textContent='Running controlled regimes on this individual (state will restore)…';
+  try{
+    const a=await postFounder('run mechanism experiment');
+    $('mechExpOut').textContent = a.answer||a.error||'done';
+    addBubble(a.answer||a.error||'…','genesis','mechanism');
+    refresh();
+  }catch(e){ $('mechExpOut').textContent='Experiment failed — core busy or down.'; }
+  finally{ mechBtn.disabled=false; }
+};
+document.querySelectorAll('.regimeBtn').forEach(b=>b.onclick=async()=>{
+  const reg=b.dataset.regime;
+  $('mechExpOut').textContent=`Setting regime ${reg}…`;
+  try{
+    const a=await postFounder('set regime '+reg);
+    $('mechExpOut').textContent=a.answer||a.error||reg;
+    refresh();
+  }catch(e){ $('mechExpOut').textContent='Regime change failed.'; }
+});
+$('form').onsubmit=async e=>{
+  e.preventDefault();
+  const message=$('text').value.trim(); if(!message) return;
+  $('text').value=''; addBubble(message,'you','you'); $('send').disabled=true;
+  const st=$('sendStatus');
+  if(st) st.textContent='Imprinting — waiting for the core lock…';
+  const tryOnce=async()=>{
+    const r=await fetch('/message',{method:'POST',headers:{'Content-Type':'application/json','X-Genesis-Token':token},body:JSON.stringify({message})});
+    const a=await r.json().catch(()=>({error:'bad response'}));
+    if(r.status===503 || a.busy){
+      if(st) st.textContent='Core was busy — retrying…';
+      await new Promise(res=>setTimeout(res, 600));
+      const r2=await fetch('/message',{method:'POST',headers:{'Content-Type':'application/json','X-Genesis-Token':token},body:JSON.stringify({message})});
+      return {r:r2, a:await r2.json().catch(()=>({error:'bad response'}))};
+    }
+    return {r, a};
+  };
+  try{
+    const {a}=await tryOnce();
+    addBubble(a.answer||a.error||'…','genesis','reply');
+    if(window.__genesis3d){
+      document.querySelectorAll('#tabs .tab').forEach(x=>x.classList.toggle('on', x.dataset.mode==='firing'));
+      window.__genesis3d.setMode('firing');
+      if(a.lit) window.__genesis3d.flash(a.lit);
+      $('graphInfo').textContent = a.lit
+        ? `Message lit ${a.lit.length} cells · spikes_last ${a.spikes_last??'—'} · units ${a.units_now??'—'}`
+        : ($('graphInfo').textContent||'—');
+    }
+    if(a.tempo) renderTempo(a.tempo);
+    if(st) st.textContent = a.error ? '' : 'Imprinted.';
+    refresh(); loadGraph();
+  }catch(err){
+    addBubble('Connection failed — is Genesis up on :8765?','genesis');
+    if(st) st.textContent='Send failed.';
+  }
+  finally{$('send').disabled=false; setTimeout(()=>{ if(st && st.textContent==='Imprinted.') st.textContent=''; }, 2500)}
+};
+
+addBubble('3D map ready. Scroll to zoom, drag to orbit, send a message to flash firing cells.','genesis','system');
+refresh(); loadGraph(); loadResources(); refreshVisualFeedback();
+setInterval(refresh,800);
+setInterval(loadGraph,2000);
+setInterval(loadResources,2000);
+</script>
+</body>
+</html>

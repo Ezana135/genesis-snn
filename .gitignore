@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+data/state.npz
+data/state.tmp
+data/*.npz
+data/world_sight_log.jsonl
+data/web/
+checkpoints/
+*.log
+.pytest_cache/

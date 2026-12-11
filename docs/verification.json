@@ -1,0 +1,168 @@
+{
+  "integrated": [
+    {
+      "seed": 20,
+      "steps": 4000,
+      "units": 120,
+      "influence_leaders": 41,
+      "growth_events": 14,
+      "observations": 458,
+      "median_heldout_log_error": 0.009377340068193959,
+      "per_relation_error": [
+        0.015947000554275573,
+        0.006504337711198458,
+        0.013592353491946093,
+        0.008405459847736604,
+        0.009058933173223649,
+        0.006040649953195277,
+        0.009695746963164267,
+        0.006346210663077043,
+        0.04640247280324652,
+        0.12955764397182207
+      ],
+      "plastic_change": 0.2228087016631077,
+      "modes": {
+        "external": 374,
+        "revisit": 84,
+        "internal": 42
+      }
+    },
+    {
+      "seed": 23,
+      "steps": 4000,
+      "units": 124,
+      "influence_leaders": 46,
+      "growth_events": 15,
+      "observations": 458,
+      "median_heldout_log_error": 0.012164213869129347,
+      "per_relation_error": [
+        0.014325694319797203,
+        0.007089489858262992,
+        0.013408112999165597,
+        0.007721801753224013,
+        0.015998144724289374,
+        0.009164330636582736,
+        0.00682565722214891,
+        0.010920314739093096,
+        0.05523608470041208,
+        0.126421628267325
+      ],
+      "plastic_change": 0.22280309200083442,
+      "modes": {
+        "external": 374,
+        "revisit": 84,
+        "internal": 42
+      }
+    },
+    {
+      "seed": 26,
+      "steps": 4000,
+      "units": 120,
+      "influence_leaders": 40,
+      "growth_events": 14,
+      "observations": 458,
+      "median_heldout_log_error": 0.01090246426186877,
+      "per_relation_error": [
+        0.015990270961624295,
+        0.006713112436682005,
+        0.014237019740674357,
+        0.007477047073721965,
+        0.01171405999303592,
+        0.010090868530701621,
+        0.00622846758848224,
+        0.0066594407112602295,
+        0.04860308904421409,
+        0.12094868733012268
+      ],
+      "plastic_change": 0.1639636538632385,
+      "modes": {
+        "external": 374,
+        "revisit": 84,
+        "internal": 42
+      }
+    }
+  ],
+  "task_free": {
+    "seed": 20,
+    "steps": 3000,
+    "units": 108,
+    "influence_leaders": 34,
+    "observations": 0
+  },
+  "frozen_control": {
+    "units": 64,
+    "plastic_change": 0
+  },
+  "playback_control": {
+    "generative_differs_from_static_state": true
+  },
+  "causal": {
+    "live_err": 0.051603468729799304,
+    "frozen_during_learning_err": 0.027299416531998633,
+    "plastic_change": 2.340077775866821,
+    "d_zero": 0.1628396537748807,
+    "d_sham": 0.0007876385944968114,
+    "dynamics_ratio": 206.7441272083829,
+    "influence_shift": 0.22719932331855874,
+    "live_influence_entropy": 4.2969981908318715,
+    "note": "Frozen may match/beat adaptive on relation error; plasticity still causally alters dynamics.",
+    "passed": true
+  },
+  "learning_to_learn": {
+    "cold_err": 0.04156182697644597,
+    "warm_err": 0.04105161776541491,
+    "speedup": 1.0124284800162224,
+    "early_steps": 12,
+    "passed": true,
+    "note": "Transfer benefit measured at early sample budget; long training converges both."
+  },
+  "growth": {
+    "grown_units": 104,
+    "fixed_units": 64,
+    "grown_leaders": 39,
+    "fixed_leaders": 37,
+    "grown_hard_err": 0.07485294062098283,
+    "fixed_hard_err": 0.07839374350798153,
+    "growth_helped": true
+  },
+  "http": {
+    "http_ok": true,
+    "autonomous_steps": 112,
+    "html_bytes": 5980
+  },
+  "communication": {
+    "llm_disabled_infer_ok": true,
+    "intent": "infer"
+  },
+  "thresholds": {
+    "median_heldout_log_error": 0.08,
+    "min_units_after_growth": 65,
+    "min_leaders": 8,
+    "min_ports_covered": 8,
+    "min_modes_used": 2,
+    "composition_tol": {
+      "acceleration": 0.04,
+      "power": 0.8,
+      "volume": 1.2
+    },
+    "causal_dynamics_ratio": 1.2,
+    "transfer_improvement": true
+  },
+  "checks": [
+    "autonomous development vs frozen/playback controls",
+    "held-out numerical inference and composition",
+    "exact save/reload continuation",
+    "causal plasticity ablation vs sham",
+    "operator-bank transfer learning-to-learn probe",
+    "growth vs fixed-capacity probe",
+    "HTTP interface + token enforcement",
+    "LLM-disabled substantive inference"
+  ],
+  "limitations": [
+    "learning primitives and growth triggers remain supplied",
+    "synthetic environments only",
+    "not human-level general intelligence",
+    "subjective experience not established",
+    "Ollama optional and may be unavailable"
+  ]
+}
