@@ -28,3 +28,8 @@ checkpoints/*
 *.pem
 *.key
 *.log
+
+# Language corpora: ship only the tiny bundled world primer
+data/language/*
+!data/language/local_world.txt
+!data/language/local_world.meta.json
