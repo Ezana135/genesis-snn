@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline Step-3 red probe on a COPY of state — never mutates the live individual.
 
-Usage (Application Support Genesis):
+Usage (this repository):
   .venv/bin/python -u scripts/red_probe_experiment.py
 
 Under low free RAM: stop the live UI first, run this, then let keepalive restart.

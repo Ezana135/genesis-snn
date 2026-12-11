@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline Mechanism Lab experiment on a COPY of state — never mutates the live individual.
 
-Usage (Application Support Genesis):
+Usage (this repository):
   .venv/bin/python -u scripts/mechanism_experiment.py
 """
 from __future__ import annotations

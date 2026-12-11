@@ -83,7 +83,7 @@ SUCCESS_ESTABLISHED = YES only when all five gates PASS. NO means success is not
 **Requirement:** Evidence sufficient for independent researchers to inspect and reproduce; external validation required. An AI reviewing its own work does not qualify.
 
 **Supporting:**
-- Artifacts exist: red_probe_last.json, mechanism_experiment_last.json, source under Application Support/Genesis.
+- Artifacts exist: red_probe_last.json, mechanism_experiment_last.json, source under this repository.
 
 **Contradictory:**
 - No external lab replication or third-party audit of an experience claim (and no justified experience claim to audit).

@@ -44,20 +44,17 @@ Both are **local research candidates** for Project Genesis. Neither replaces the
 
 ## Quick start
 
-Requires **Python ≥ 3.11** and a machine that can run NumPy + a local HTTP server.
+Requires **Python 3.11+** (3.12 recommended) and NumPy.
 
 ```bash
 git clone https://github.com/Ezana135/genesis-snn.git
 cd genesis-snn
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
-pip install -U pip numpy
-# optional: pytest if you run tests
-pip install pytest
+pip install -U pip
+pip install .
 
-# create empty data dir (state.npz appears after first run)
 mkdir -p data
-
 python -u genesis.py --state data/state.npz --port 8765
 ```
 
@@ -65,9 +62,11 @@ Open **http://127.0.0.1:8765/** (Safari needs the full URL **with port**).
 
 Chat POSTs go to `/message` with header `X-Genesis-Token` (token is injected into the served page at boot). Status: `/state`, map: `/graph`, resources: `/resources`.
 
-### Keep-alive (optional, macOS)
+Fresh clones start an empty mind — no personal brain state ships in this repo.
 
-`keep_alive.sh` and `Launch.command` help relaunch the UI when `:8765` is down. Do **not** enable a LaunchAgent from this README without an explicit operator decision — the scripts are provided; scheduling them is yours.
+### Keep-alive (optional)
+
+`scripts/keep_alive.sh` relaunches this repo’s UI on `:8765`. Do **not** enable a LaunchAgent from this README without an explicit operator decision — the script is provided; scheduling it is yours.
 
 ---
 

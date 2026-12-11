@@ -6,7 +6,7 @@
 |--------|----------|--------|
 | `genesis_development_v2.zip` | Downloads (3 identical copies) | Recovered, frozen under `archive/genesis_development_v2_frozen_2026-12-09/` |
 | Ancestral seed import | `ancestral.npz` (seed-20 metaplasticity lineage) | Preserved as `checkpoints/ancestral_seed_import.npz` |
-| Lab ALife / feeling-candidate track | `/Users/ezanakavuma/Desktop/Lab/project-genesis` | Preserved untouched; separate survival/evolution research line |
+| Lab ALife / feeling-candidate track | separate local research line | Preserved untouched; not this interactive SNN candidate |
 | Historical packages (`internal_dynamics.py`, `genesis_experiments.zip`, `genesis_reflection.zip`, `genesis_task_free.zip`, `genesis_potential.zip`, `genesis_metaplasticity.zip`, `genesis_interactive.zip`) | Not found on disk | Unavailable for direct revalidation; capabilities reconstructed from v2 README + verification artifacts |
 
 ## Source freeze

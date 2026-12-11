@@ -5,7 +5,7 @@ No consciousness claim. Tests engineering competence:
   health, state, auth, latency, teach, recall, physics, identity,
   research-vs-recall routing, honesty (no fake feelings), graph/resources.
 
-Usage (from Application Support/Genesis):
+Usage (from this repository root):
   .venv/bin/python -u scripts/competence_battery.py
   .venv/bin/python -u scripts/competence_battery.py --base http://127.0.0.1:8765
 """

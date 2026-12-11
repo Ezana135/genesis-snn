@@ -1,6 +1,6 @@
 # Genesis acceptance ledger (2026-12-09)
 
-Source root: `/Users/ezanakavuma/Desktop/Lab/genesis`  
+Source root: this repository  
 Frozen prior: `archive/genesis_development_v2_frozen_2026-12-09/`  
 Verification artifact: `docs/verification.json`  
 Python: 3.15.2 · NumPy via local `.venv`

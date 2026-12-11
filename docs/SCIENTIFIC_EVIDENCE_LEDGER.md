@@ -1,7 +1,7 @@
 # Scientific evidence ledger — subjective experience & cognitive capacity
 
 Date: 2026-12-09  
-System: Integrated Genesis at `/Users/ezanakavuma/Desktop/Lab/genesis`
+System: Integrated Genesis (this repository)
 
 ## Verdict 1 — Functional engineering readiness
 

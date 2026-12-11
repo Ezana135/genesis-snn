@@ -1,12 +1,30 @@
 .venv/
 __pycache__/
 *.py[cod]
-.DS_Store
-data/state.npz
-data/state.tmp
-data/*.npz
-data/world_sight_log.jsonl
-data/web/
-checkpoints/
-*.log
 .pytest_cache/
+.DS_Store
+*.egg-info/
+dist/
+build/
+
+# Live mind state — never publish
+data/state.npz
+data/*.npz
+data/world/
+*.npz
+*.ckpt
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Checkpoints: ship only the public ancestral seed
+checkpoints/*
+!checkpoints/ancestral_seed_import.npz
+!checkpoints/README.md
+
+# Local logs / secrets
+.env
+.env.*
+*.pem
+*.key
+*.log

@@ -248,7 +248,7 @@ def evaluate_gates(core: Any | None = None) -> dict[str, Any]:
             "external validation required. An AI reviewing its own work does not qualify."
         ),
         supporting=[
-            "Artifacts exist: red_probe_last.json, mechanism_experiment_last.json, source under Application Support/Genesis.",
+            "Artifacts exist: red_probe_last.json, mechanism_experiment_last.json, source under this repository.",
         ],
         contradictory=[
             "No external lab replication or third-party audit of an experience claim "

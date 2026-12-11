@@ -2,7 +2,7 @@
 
 ## Compared lineages
 
-1. **Lab ALife feeling-candidate track** (`Desktop/Lab/project-genesis`): digital evolution with food/poison worlds and behavioral markers. Preserved untouched. Useful for valence-candidate research; not the interactive developmental individual requested here.
+1. **Lab ALife feeling-candidate track**: digital evolution with food/poison worlds and behavioral markers. Separate research line; not the interactive developmental individual in this repo.
 2. **Genesis development v2 zip**: recurrent core + separate numeric learner + browser UI. Recovered and frozen. Strongest available integrated baseline.
 3. Historical packages (`internal_dynamics`, metaplasticity/task_free/interactive zips): **not found on disk**; capabilities reconstructed from v2 artifacts and revalidated.
 

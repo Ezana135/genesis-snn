@@ -1,0 +1,7 @@
+{
+  "name": "local_world",
+  "source": "local:world_primer.txt",
+  "domain": "world",
+  "note": "Bundled world primer",
+  "bytes": 564
+}

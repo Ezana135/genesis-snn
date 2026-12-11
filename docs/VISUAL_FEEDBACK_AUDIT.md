@@ -30,7 +30,7 @@ A rerun started from the live dashboard used checkpoint step 467,386. The peak e
 
 ## Reproduction
 
-Run these commands from the live Genesis directory at `~/Library/Application Support/Genesis`:
+Run these commands from this repository root:
 
 ```sh
 .venv/bin/python scripts/visual_feedback_experiment.py --state data/visual_feedback_checkpoint.npz --output data/visual_feedback_input_spikes.json

@@ -170,13 +170,37 @@ class Genesis:
             self.plastic_at_boot = float(np.linalg.norm(self.A))
 
     def _bootstrap_from_ancestral(self) -> None:
-        with np.load(ANCESTRAL, allow_pickle=False) as z:
-            i = list(z["seeds"]).index(self.seed)
-            for k in ("W", "A", "x", "f", "h", "q", "m"):
-                setattr(self, k, z[k][i].copy())
-        self.slow = np.zeros_like(self.x)
-        self.rate = np.ones_like(self.x) * 0.001
-        self.recent = np.zeros_like(self.x)
+        """Load public ancestral seed if present; otherwise start a fresh sparse sheet."""
+        if ANCESTRAL.is_file():
+            with np.load(ANCESTRAL, allow_pickle=False) as z:
+                i = list(z["seeds"]).index(self.seed)
+                for k in ("W", "A", "x", "f", "h", "q", "m"):
+                    setattr(self, k, z[k][i].copy())
+            self.slow = np.zeros_like(self.x)
+            self.rate = np.ones_like(self.x) * 0.001
+            self.recent = np.zeros_like(self.x)
+            return
+        self._init_fresh_sheet()
+
+    def _init_fresh_sheet(self) -> None:
+        """Cold start for clones without checkpoints/ancestral_seed_import.npz."""
+        n = max(MIN_UNITS, 128)
+        scale = 0.08 / max(1.0, np.sqrt(n))
+        self.W = (self.rng.normal(0.0, scale, size=(n, n))).astype(DTYPE)
+        np.fill_diagonal(self.W, 0.0)
+        # Sparse-ish: zero most synapses
+        mask = self.rng.random((n, n)) < 0.08
+        np.fill_diagonal(mask, False)
+        self.W *= mask.astype(DTYPE)
+        self.A = np.zeros((n, n), dtype=DTYPE)
+        self.x = self.rng.normal(0.0, 0.05, size=n).astype(DTYPE)
+        self.f = np.full(n, 0.2, dtype=DTYPE)
+        self.h = np.zeros(n, dtype=DTYPE)
+        self.q = np.full(n, 0.2, dtype=DTYPE)
+        self.m = np.full(n, 0.5, dtype=DTYPE)
+        self.slow = np.zeros(n, dtype=DTYPE)
+        self.rate = np.ones(n, dtype=DTYPE) * 0.001
+        self.recent = np.zeros(n, dtype=DTYPE)
 
     def _ensure_spike_state(self) -> None:
         n = len(self.x)
